@@ -212,16 +212,20 @@
       const resp = await fetch("players.json", { cache: "no-store" });
       if (resp.ok) {
         const data = await resp.json();
-        const seen = {};
-        full.forEach(ev => { seen[keyOf(ev)] = true; });
-        const hist = {};
+        // История вливается в записи events.json по «название+дата».
+        // Строка-дубль (ник+место+очки) — один и тот же результат: два ивента
+        // в один день под одним именем в истории неразличимы, не дублируем.
+        const byKey = {};
+        full.forEach(ev => { byKey[keyOf(ev)] = ev; });
         (data.players || []).forEach(p => (p.events || []).forEach(e => {
           const key = e.n + "|" + e.date;
-          if (seen[key]) return;
-          if (!hist[key]) hist[key] = { name: e.n, date: e.date, players: [] };
-          hist[key].players.push({ nick: p.nick, place: e.p, score: e.s, delta: e.d });
+          if (!byKey[key]) byKey[key] = { name: e.n, date: e.date, players: [] };
+          const bucket = byKey[key];
+          const dup = bucket.players.some(r =>
+            r.nick === p.nick && r.place === e.p && r.score === e.s);
+          if (!dup) bucket.players.push({ nick: p.nick, place: e.p, score: e.s, delta: e.d });
         }));
-        Object.values(hist).forEach(ev => full.push(ev));
+        full = Object.values(byKey);
       }
     } catch (e) { /* players.json ещё нет */ }
 
