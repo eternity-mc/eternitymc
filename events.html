@@ -106,6 +106,10 @@
   const av = n => '<img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) +
     '/48" alt="" onerror="this.remove()">';
   const keyOf = ev => ev.name + "|" + ev.date;
+  // Ключ страницы ивента: id из events.json (уникален даже при одинаковых
+  // названии и дате — таких ивентов бывает несколько за день), иначе
+  // «название|дата»: по этому ключу ссылается профиль игрока (там id нет).
+  const evKey = ev => ev.id || keyOf(ev);
   const playersOf = ev => ev.players.slice().sort((a, b) => a.place - b.place);
   const kd = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
   const deltaStr = d => d == null ? "—" : (d >= 0 ? "+" : "") + (Math.round(d * 10) / 10);
@@ -140,7 +144,7 @@
   }
 
   function showEvent(key) {
-    const ev = EVENTS.find(e => keyOf(e) === key);
+    const ev = EVENTS.find(e => e.id === key || keyOf(e) === key);
     if (!ev) { hideDetail(); return; }
     const players = playersOf(ev);
     $("evDDate").textContent = fmtDate(ev.date) + (ev.time ? " · " + ev.time + " по МСК" : "");
@@ -167,14 +171,17 @@
         '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>'
       : '<tr><th>#</th><th>Игрок</th><th style="text-align:right">Очки</th>' +
         '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>';
-    $("evDPlayers").innerHTML = players.map(p =>
-      '<tr><td class="place">' + p.place + '</td>' +
-      '<td class="nick">' + av(p.nick) + esc(p.nick) + '</td>' +
-      (hasTeam ? '<td>' + (p.team
-        ? '<b style="color:' + esc(p.color || "#E9C400") + '">' + esc(p.team) + '</b>' : '—') + '</td>' : '') +
-      '<td class="num">' + p.score + '</td>' +
-      '<td class="num">' + kd(p) + '</td>' +
-      '<td class="num">' + deltaStr(p.delta) + '</td></tr>').join("");
+    $("evDPlayers").innerHTML = players.map(p => {
+      const href = "players.html#player/" + encodeURIComponent(p.nick);
+      return '<tr data-href="' + href + '">' +
+        '<td class="place">' + p.place + '</td>' +
+        '<td class="nick"><a href="' + href + '">' + av(p.nick) + esc(p.nick) + '</a></td>' +
+        (hasTeam ? '<td>' + (p.team
+          ? '<b style="color:' + esc(p.color || "#E9C400") + '">' + esc(p.team) + '</b>' : '—') + '</td>' : '') +
+        '<td class="num">' + p.score + '</td>' +
+        '<td class="num">' + kd(p) + '</td>' +
+        '<td class="num">' + deltaStr(p.delta) + '</td></tr>';
+    }).join("");
 
     $("evList").hidden = true;
     $("evDetail").hidden = false;
@@ -194,9 +201,15 @@
 
   $("evCards").addEventListener("click", e => {
     const card = e.target.closest(".ev-card");
-    if (card) location.hash = "event/" + encodeURIComponent(keyOf(EVENTS[+card.dataset.i]));
+    if (card) location.hash = "event/" + encodeURIComponent(evKey(EVENTS[+card.dataset.i]));
   });
   $("evBack").addEventListener("click", () => { location.hash = "events"; });
+  // клик по строке итоговой таблицы (не только по нику) → профиль игрока
+  $("evDPlayers").addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    const row = e.target.closest("tr[data-href]");
+    if (row) location.href = row.dataset.href;
+  });
   window.addEventListener("hashchange", route);
 
   // ===== Данные: events.json (новые ивенты) + players.json (история) =====
@@ -206,30 +219,48 @@
       const resp = await fetch("events.json", { cache: "no-store" });
       if (resp.ok) {
         const data = await resp.json();
-        if (Array.isArray(data.events)) full = data.events;
+        // Все записи events.json сохраняются как есть (у каждой свой id):
+        // два ивента с одинаковыми названием и датой — это разные страницы,
+        // раньше они склеивались по «название+дата» и один пропадал из списка.
+        if (Array.isArray(data.events)) full = data.events.slice();
       }
     } catch (e) { /* events.json ещё не выгружался */ }
 
-    // История из профилей: группировка записей игроков по «название + дата».
-    // Ивенты, уже попавшие в events.json, не дублируем.
+    // История из профилей группируется по «название + дата».
+    // Если ивент уже есть в events.json — состав там полный, из истории
+    // добавляются только отсутствующие игроки; ивентов без записи в
+    // events.json (старые, до выгрузки) — собираются из истории целиком.
     try {
       const resp = await fetch("players.json", { cache: "no-store" });
       if (resp.ok) {
         const data = await resp.json();
-        // История вливается в записи events.json по «название+дата».
-        // Строка-дубль (ник+место+очки) — один и тот же результат: два ивента
-        // в один день под одним именем в истории неразличимы, не дублируем.
-        const byKey = {};
-        full.forEach(ev => { byKey[keyOf(ev)] = ev; });
+        const buckets = {};
         (data.players || []).forEach(p => (p.events || []).forEach(e => {
+          if (!e.n || !e.date) return;
           const key = e.n + "|" + e.date;
-          if (!byKey[key]) byKey[key] = { name: e.n, date: e.date, players: [] };
-          const bucket = byKey[key];
-          const dup = bucket.players.some(r =>
-            r.nick === p.nick && r.place === e.p && r.score === e.s);
-          if (!dup) bucket.players.push({ nick: p.nick, place: e.p, score: e.s, delta: e.d });
+          (buckets[key] = buckets[key] || []).push(
+            { nick: p.nick, place: e.p, score: e.s, delta: e.d });
         }));
-        full = Object.values(byKey);
+        Object.keys(buckets).forEach(key => {
+          // Строка-дубль (ник+место+очки) — один и тот же результат: два ивента
+          // в один день под одним именем в истории неразличимы, не дублируем.
+          const rows = [];
+          buckets[key].forEach(r => {
+            if (!rows.some(x => x.nick === r.nick && x.place === r.place && x.score === r.score)) {
+              rows.push(r);
+            }
+          });
+          const evs = full.filter(ev => keyOf(ev) === key);
+          if (!evs.length) {
+            const sep = key.lastIndexOf("|");
+            full.push({ name: key.slice(0, sep), date: key.slice(sep + 1), players: rows });
+          } else {
+            rows.forEach(r => {
+              const ev = evs.find(x => !x.players.some(pl => pl.nick === r.nick));
+              if (ev) ev.players.push(r);
+            });
+          }
+        });
       }
     } catch (e) { /* players.json ещё нет */ }
 

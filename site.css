@@ -419,6 +419,11 @@
     padding:26px;scroll-margin-top:86px}
   .ev-d-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
   table .place{font-style:italic;font-weight:900;color:var(--gold-1)}
+  /* перекрёстные ссылки: чемпионат в профиле → страница ивента, ник в ивенте → профиль */
+  .p-events a:hover b{text-decoration:underline}
+  .ev-detail td a:hover{color:var(--gold-1);text-decoration:underline}
+  /* клик по всей строке ведёт на ту же страницу, что и ссылка в ней */
+  .p-events tr[data-href],.ev-detail tr[data-href]{cursor:pointer}
   @media(max-width:960px){
     .ev-card{grid-template-columns:1fr;gap:8px}
     .ev-go{display:none}

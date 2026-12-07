@@ -122,6 +122,9 @@
   ];
 
   const $ = id => document.getElementById(id);
+  // экранирование HTML: имена и названия приходят из JSON
+  const esc = s => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   let sortKey = "elo";
 
   const bySort = () => PLAYERS.slice().sort((a, b) => b[sortKey] - a[sortKey]);
@@ -178,9 +181,16 @@
     ].map(s => '<div class="p-stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join("");
     $("pEvents").innerHTML = (p.events || []).length
       ? '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th style="text-align:right">Очки</th><th style="text-align:right">ELO</th></tr></thead><tbody>' +
-        p.events.map(e =>
-          '<tr><td><b>' + e.n + '</b></td><td>' + fmtDate(e.date) + '</td><td>' + e.p +
-          '</td><td class="num">' + e.s + '</td><td class="num">+' + e.d + '</td></tr>').join("") +
+        p.events.map(e => {
+          // чемпионат ведёт на свою страницу: events.html#event/<название>|<дата>
+          const h = e.n && e.date
+            ? "events.html#event/" + encodeURIComponent(e.n + "|" + e.date) : "";
+          return '<tr' + (h ? ' data-href="' + h + '"' : "") + '>' +
+            '<td>' + (h ? '<a href="' + h + '"><b>' + esc(e.n) + '</b></a>'
+                        : '<b>' + esc(e.n) + '</b>') + '</td>' +
+            '<td>' + fmtDate(e.date) + '</td><td>' + e.p +
+            '</td><td class="num">' + e.s + '</td><td class="num">+' + e.d + '</td></tr>';
+        }).join("") +
         '</tbody></table>'
       : '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
     $("topWrap").hidden = true;
@@ -199,6 +209,12 @@
     if (row) location.hash = "player/" + encodeURIComponent(row.dataset.nick);
   });
   $("backBtn").addEventListener("click", () => { location.hash = "players"; });
+  // клик по строке чемпионата (не только по названию) → страница этого ивента
+  $("pEvents").addEventListener("click", e => {
+    if (e.target.closest("a")) return;
+    const row = e.target.closest("tr[data-href]");
+    if (row) location.href = row.dataset.href;
+  });
   $("search").addEventListener("input", renderTop);
   document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
     document.querySelectorAll("[data-sort]").forEach(x => x.classList.remove("on"));
