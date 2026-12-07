@@ -1,9 +1,9 @@
 
   :root{
-    --bg:#000;
-    --panel:#0b0b0d;
-    --panel-2:#101013;
-    --line:#1c1c21;
+    --bg:#0a0a0c;
+    --panel:#141418;
+    --panel-2:#1b1b21;
+    --line:#26262e;
     --gold-1:#FFEE00;
     --gold-2:#C39601;
     --gold:#E9C400;
@@ -71,7 +71,7 @@
     background:
       radial-gradient(1200px 520px at 50% -10%, rgba(255,238,0,.10), transparent 60%),
       radial-gradient(900px 500px at 85% 30%, rgba(195,150,1,.08), transparent 65%),
-      linear-gradient(180deg,#0a0a0c 0%,#000 100%);
+      linear-gradient(180deg,#0d0d10 0%,#0a0a0c 100%);
   }
   header.hero::before{
     content:"";position:absolute;inset:0;
@@ -265,12 +265,12 @@
   /* ---------- CTA ---------- */
   .cta{
     text-align:center;padding:86px 24px;
-    background:radial-gradient(700px 300px at 50% 0%,rgba(255,238,0,.10),transparent 70%),#000;
+    background:radial-gradient(700px 300px at 50% 0%,rgba(255,238,0,.10),transparent 70%),var(--bg);
   }
   .cta h2{font-style:italic;font-weight:900;font-size:clamp(32px,5vw,58px);letter-spacing:-.03em;text-transform:uppercase}
   .cta p{color:var(--muted);margin:14px auto 26px;max-width:520px;font-size:14px}
   .cta-ip{
-    display:inline-flex;align-items:center;gap:14px;border:1px solid #2c2c34;background:#0b0b0d;
+    display:inline-flex;align-items:center;gap:14px;border:1px solid #2c2c34;background:var(--panel);
     padding:14px 18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:16px;
   }
 
