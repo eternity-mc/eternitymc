@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eternity — Minecraft Championship</title>
+<meta name="description" content="Eternity — чемпионат по Minecraft: 7 режимов, 8 игр в ивенте, ELO-рейтинг. IP сервера, Discord и статистика игроков онлайн.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="#" class="logo grad-text">ETERNITY</a>
+    <div class="nav-links">
+      <a href="#about">О сервере</a>
+      <a href="players.html">Игроки</a>
+    </div>
+    <div class="nav-right">
+      <span class="lang">RU</span>
+      <a class="btn btn-gold" href="#join">Играть</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= ГЕРОЙ ================= -->
+<header class="hero-full">
+  <div class="hero-bg"></div>
+  <div class="hero-full-in">
+    <div class="hero-eyebrow">Добро пожаловать на</div>
+    <h1 class="outline-title">ETERNITY</h1>
+    <p class="hero-lead">Майнкрафт-чемпионат: командные игры, очки и ELO-рейтинг. Много игроков — и только один заслуживающий звания чемпион.</p>
+    <div class="hero-btns">
+      <button class="btn copy" data-copy="eternity.joinmc.cloud"><b>SERVER IP</b></button>
+      <a class="btn btn-ghost" id="discordBtn" href="#">Discord</a>
+    </div>
+    <div class="hero-btns hero-btns-sub">
+      <a class="btn btn-gold" href="players.html">Статистика</a>
+    </div>
+    <div class="hero-hint">Java Edition 1.21.11</div>
+  </div>
+</header>
+
+<!-- ================= О СЕРВЕРЕ ================= -->
+<section id="about">
+  <div class="wrap">
+    <div class="two" style="margin-top:0;align-items:center">
+      <div>
+        <div class="label">О сервере</div>
+        <h2 class="sec-title">Чемпионат, а не просто сервер</h2>
+        <p class="sec-sub" style="max-width:none">Eternity — ивент в стиле MCC: игроки делятся на команды и проходят серию из восьми игр — Beeptest, Spleef, KickDown, PvpChaos, Sumo, а финал решают Parkour и Dodgebolt. Очки начисляются за действия, множитель растёт с каждой игрой, а ELO пересчитывается по итогам всего ивента.</p>
+        <p class="sec-sub" style="max-width:none;margin-top:14px">Статистика каждого игрока сохраняется на сервере и опубликована во вкладке <a href="players.html" style="color:var(--gold-1)">«Игроки»</a> — смотрите её, даже будучи не в игре.</p>
+        <div class="hero-btns" style="justify-content:flex-start;margin-top:26px">
+          <a class="btn btn-gold" href="#join">Подключиться</a>
+          <a class="btn btn-ghost" href="players.html">Таблица игроков</a>
+        </div>
+      </div>
+      <div class="about-img">
+        <img src="img/arena2.jpg" alt="Песчаная арена чемпионата со звёздным потолком" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ГАЛЕРЕЯ ================= -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="label">Галерея</div>
+    <h2 class="sec-title">Скриншоты</h2>
+    <p class="sec-sub">Лобби, арены и финальные испытания чемпионата. Нажмите на фото, чтобы открыть.</p>
+
+    <div class="gal" id="gal">
+      <figure tabindex="0">
+        <img src="img/lobby.jpg" alt="Лобби сервера Eternity" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/arena1.jpg" alt="Песчаная арена" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/arena2.jpg" alt="Песчаная арена, вид сверху" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/glass.jpg" alt="Комната из цветного стекла" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/colors.jpg" alt="Комната с цветными площадками" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/void.jpg" alt="Белые платформы в пустоте" loading="lazy">
+      </figure>
+      <figure tabindex="0">
+        <img src="img/maze.jpg" alt="Зеркальный зал" loading="lazy">
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ТОП ИГРОКОВ ================= -->
+<section id="top">
+  <div class="wrap">
+    <div class="label">Рейтинг</div>
+    <h2 class="sec-title">Лучшие игроки</h2>
+    <p class="sec-sub">Топ по ELO. Полная таблица с поиском, очками и победами — во вкладке «Игроки».</p>
+    <div class="top-list" id="topList"></div>
+    <p class="top-note" id="topNote">Загрузка данных…</p>
+    <div class="top-more">
+      <a class="btn btn-ghost" href="players.html">Вся статистика →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="cta" id="join" style="border-bottom:none">
+  <div class="label">Присоединяйся</div>
+  <h2>Стань чемпионом <span class="grad-text">Eternity</span></h2>
+  <p>Зайди на сервер, выбери команду и проведи восемь игр подряд до финального Dodgebolt.</p>
+  <div class="cta-ip">
+    <span id="ip2">eternity.joinmc.cloud</span>
+    <button class="copy" data-copy="eternity.joinmc.cloud">Копировать</button>
+  </div>
+  <div style="margin-top:18px">
+    <a class="btn btn-ghost" id="discordBtn2" href="#">Discord сервера</a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-in">
+    <a href="#" class="logo grad-text" style="font-size:17px">ETERNITY</a>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <a href="#about">О сервере</a>
+      <a href="#gallery">Скриншоты</a>
+      <a href="players.html">Игроки</a>
+      <a href="#" id="discordFoot">Discord</a>
+    </div>
+    <div class="copyr">© 2026 Eternity · Java Edition 1.21.11</div>
+  </div>
+  <div class="foot-legal wrap">
+    Eternity — любительский фанатский проект. Не аффилирован с Mojang Studios и Microsoft; Minecraft — товарный знак Mojang Studios.
+    Сайт не собирает персональные данные: публикуются только игровые ники и игровая статистика в соответствии с 152-ФЗ.
+  </div>
+</footer>
+
+<script>
+  // ===== НАСТРОЙКИ: замените на свои ссылки =====
+  const DISCORD_URL = "https://discord.gg/5ykMa3s5Dk";   // ссылка на Discord-сервер
+  ["discordBtn","discordBtn2","discordFoot"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.href = DISCORD_URL;
+  });
+
+  // ===== Копирование IP =====
+  document.querySelectorAll(".copy").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const text = btn.dataset.copy;
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+      }
+      const old = btn.innerHTML;
+      btn.textContent = "Скопировано";
+      setTimeout(() => btn.innerHTML = old, 1600);
+    });
+  });
+
+  // ===== Топ-5 игроков =====
+  // Основной источник — players.json с сервера; если его нет, показываем пример.
+  const DEMO = [
+    {nick:"Krypton", elo:1312}, {nick:"MiraByte", elo:1289}, {nick:"Grimm", elo:1251},
+    {nick:"Frostq", elo:1224}, {nick:"Nyx", elo:1198}
+  ];
+  async function loadTop() {
+    let list = DEMO, live = false;
+    try {
+      const resp = await fetch("players.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (Array.isArray(data.players) && data.players.length) {
+        list = data.players.slice().sort((a, b) => b.elo - a.elo).slice(0, 5);
+        live = true;
+        document.getElementById("topNote").innerHTML = "Данные с сервера · обновлено: <b>" + data.updated + "</b>";
+      }
+    } catch (e) { /* players.json ещё не выгружен */ }
+    if (!live) document.getElementById("topNote").textContent = "Пример данных: players.json с сервера ещё не выгружался.";
+    document.getElementById("topList").innerHTML = list.map((p, i) =>
+      '<div class="top-row">' +
+        '<span class="place">' + (i + 1) + '</span>' +
+        '<span class="nick">' + p.nick + '</span>' +
+        '<span class="elo">' + Math.round(p.elo) + '<small>ELO</small></span>' +
+      '</div>').join("");
+  }
+  loadTop();
+
+  // ===== Лайтбокс галереи =====
+  const figs = Array.from(document.querySelectorAll("#gal figure"));
+  const lb = document.createElement("div");
+  lb.className = "lbox";
+  lb.innerHTML =
+    '<button class="lb-close" aria-label="Закрыть">×</button>' +
+    '<button class="lb-nav lb-prev" aria-label="Назад">‹</button>' +
+    '<img alt="">' +
+    '<button class="lb-nav lb-next" aria-label="Вперёд">›</button>' +
+    '<div class="lb-cap"><span class="lb-count"></span></div>';
+  document.body.appendChild(lb);
+  const lbImg = lb.querySelector("img"), lbCount = lb.querySelector(".lb-count");
+  let cur = 0;
+  function show(i) {
+    cur = (i + figs.length) % figs.length;
+    const f = figs[cur];
+    lbImg.src = f.querySelector("img").src;
+    lbImg.alt = f.querySelector("img").alt;
+    lbCount.textContent = (cur + 1) + " / " + figs.length;
+    lb.classList.add("on");
+  }
+  function hide() { lb.classList.remove("on"); }
+  figs.forEach((f, i) => {
+    f.addEventListener("click", () => show(i));
+    f.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); } });
+  });
+  lb.querySelector(".lb-close").addEventListener("click", hide);
+  lb.querySelector(".lb-prev").addEventListener("click", () => show(cur - 1));
+  lb.querySelector(".lb-next").addEventListener("click", () => show(cur + 1));
+  lb.addEventListener("click", e => { if (e.target === lb) hide(); });
+  document.addEventListener("keydown", e => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") hide();
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") show(cur + 1);
+  });
+</script>
+</body>
+</html>

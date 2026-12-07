@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Игроки — Eternity</title>
+<meta name="description" content="Топ игроков чемпионата Eternity: ELO, очки, победы, поиск по нику и личные страницы со статистикой и сыгранными чемпионатами.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="logo grad-text">ETERNITY</a>
+    <div class="nav-links">
+      <a href="index.html#about">О сервере</a>
+      <a href="players.html" style="color:var(--gold-1)">Игроки</a>
+    </div>
+    <div class="nav-right">
+      <span class="lang">RU</span>
+      <a class="btn btn-gold" href="index.html#join">Играть</a>
+    </div>
+  </div>
+</nav>
+
+<section id="players" style="border-bottom:none">
+  <div class="wrap">
+    <div class="label">Статистика</div>
+    <h2 class="sec-title">Игроки и рейтинг</h2>
+    <p class="sec-sub">Топ по ELO, очкам и победам, поиск по нику и личная страница со статистикой и сыгранными чемпионатами.</p>
+
+    <div id="topWrap">
+      <div class="tools">
+        <input class="search" id="search" type="text" placeholder="Поиск игрока…" autocomplete="off">
+        <div class="filters" style="margin-top:0">
+          <button class="pill on" data-sort="elo">ELO</button>
+          <button class="pill" data-sort="score">Очки</button>
+          <button class="pill" data-sort="wins">Победы</button>
+        </div>
+      </div>
+
+      <div class="lb">
+        <div class="lb-row head">
+          <span>#</span><span>Игрок</span><span class="hide-s">Команда</span><span class="num">Очки</span><span class="num">ELO</span>
+        </div>
+        <div id="playersBody"></div>
+      </div>
+      <p class="lb-note" id="dataNote">Загрузка данных…</p>
+    </div>
+
+    <!-- Личная страница игрока -->
+    <div class="profile" id="profile" hidden>
+      <div class="p-top">
+        <div class="p-av" id="pAv">?</div>
+        <div>
+          <div class="p-nick" id="pNick"></div>
+          <div class="p-team" id="pTeam"></div>
+        </div>
+        <div class="p-elo"><b id="pElo"></b><span>ELO</span></div>
+      </div>
+      <div class="p-stats" id="pStats"></div>
+      <div class="p-events">
+        <div class="label">Сыгранные чемпионаты</div>
+        <div id="pEvents"></div>
+      </div>
+      <div style="margin-top:22px">
+        <button class="btn btn-ghost" id="backBtn">← Ко всем игрокам</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-in">
+    <a href="index.html" class="logo grad-text" style="font-size:17px">ETERNITY</a>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <a href="index.html#about">О сервере</a>
+      <a href="players.html">Игроки</a>
+      <a href="#" id="discordFoot">Discord</a>
+    </div>
+    <div class="copyr">© 2026 Eternity · Java Edition 1.21.11</div>
+  </div>
+  <div class="foot-legal wrap">
+    Eternity — любительский фанатский проект. Не аффилирован с Mojang Studios и Microsoft; Minecraft — товарный знак Mojang Studios.
+    Сайт не собирает персональные данные: публикуются только игровые ники и игровая статистика в соответствии с 152-ФЗ.
+  </div>
+</footer>
+
+<script>
+  // ===== НАСТРОЙКИ: замените на свои ссылки =====
+  const DISCORD_URL = "https://discord.gg/5ykMa3s5Dk";   // ссылка на Discord-сервер
+  document.getElementById("discordFoot").href = DISCORD_URL;
+
+  // ===== Данные игроков =====
+  // Основной источник — players.json с сервера (плагин выгружает его после ивента
+  // и по /champ export). Если файла ещё нет, показываем примерный список.
+  const PLAYERS = [
+    { nick:"Krypton",  team:"RED",  color:"#ff4d4d", elo:1312, games:16, wins:7, score:5240, best:1460, kills:142, deaths:98,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:1, s:1460, d:46}, {n:"Eternity #2", date:"2026-11-15", p:3, s:980, d:18}, {n:"Новогодний кубок", date:"2026-12-28", p:2, s:1120, d:26} ] },
+    { nick:"MiraByte", team:"BLUE", color:"#4d9fff", elo:1289, games:14, wins:6, score:4870, best:1390, kills:118, deaths:86,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:2, s:1390, d:34}, {n:"Eternity #2", date:"2026-11-15", p:1, s:1310, d:41} ] },
+    { nick:"Grimm",    team:"GOLD", color:"#ffd54a", elo:1251, games:15, wins:5, score:4610, best:1275, kills:109, deaths:94,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:4, s:940, d:12}, {n:"Eternity #2", date:"2026-11-15", p:2, s:1275, d:30} ] },
+    { nick:"Frostq",   team:"GREEN",color:"#5ad65a", elo:1224, games:12, wins:4, score:3980, best:1180, kills:76, deaths:71,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:5, s:870, d:8}, {n:"Новогодний кубок", date:"2026-12-28", p:3, s:1040, d:21} ] },
+    { nick:"Nyx",      team:"AQUA", color:"#4de1e1", elo:1198, games:11, wins:3, score:3520, best:1105, kills:64, deaths:58,
+      events:[ {n:"Eternity #2", date:"2026-11-15", p:4, s:995, d:15} ] },
+    { nick:"Volt9",    team:"RED",  color:"#ff4d4d", elo:1176, games:10, wins:3, score:3140, best:1040, kills:71, deaths:63,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:6, s:760, d:6}, {n:"Eternity #2", date:"2026-11-15", p:5, s:890, d:11} ] },
+    { nick:"Astra",    team:"BLUE", color:"#4d9fff", elo:1152, games:9,  wins:2, score:2760, best:980, kills:42, deaths:49,
+      events:[ {n:"Новогодний кубок", date:"2026-12-28", p:4, s:980, d:14} ] },
+    { nick:"Raven",    team:"GOLD", color:"#ffd54a", elo:1131, games:8,  wins:2, score:2410, best:915, kills:38, deaths:41,
+      events:[ {n:"Eternity #1", date:"2026-11-01", p:7, s:705, d:5} ] },
+    { nick:"Bloq",     team:"GREEN",color:"#5ad65a", elo:1104, games:7,  wins:1, score:1980, best:840, kills:29, deaths:35,
+      events:[ {n:"Eternity #2", date:"2026-11-15", p:6, s:840, d:9} ] },
+    { nick:"Echo",     team:"AQUA", color:"#4de1e1", elo:1067, games:5,  wins:1, score:1420, best:760, kills:11, deaths:18, events:[] }
+  ];
+
+  const $ = id => document.getElementById(id);
+  let sortKey = "elo";
+
+  const bySort = () => PLAYERS.slice().sort((a, b) => b[sortKey] - a[sortKey]);
+  const rankOf = nick => bySort().findIndex(p => p.nick === nick) + 1;
+  const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
+  const kdaOf = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
+  // Уровень игры по лучшему месту в чемпионатах: 1→S, 2→A, …, 6→E, 7+→F, без ивентов → «—»
+  const levelOf = p => {
+    const places = (p.events || []).map(e => e.p).filter(n => n > 0);
+    if (!places.length) return "—";
+    const best = Math.min.apply(null, places);
+    return best === 1 ? "S" : (best <= 6 ? String.fromCharCode(64 + best) : "F");
+  };
+
+  function renderTop() {
+    const all = bySort();
+    const q = $("search").value.trim().toLowerCase();
+    const list = all.filter(p => p.nick.toLowerCase().includes(q));
+    const body = $("playersBody");
+    if (!list.length) {
+      body.innerHTML = '<div class="lb-row"><span></span><span class="nick">Никого не найдено</span></div>';
+      return;
+    }
+    body.innerHTML = list.map(p =>
+      '<div class="lb-row click" data-nick="' + p.nick + '">' +
+        '<span class="place">' + (all.indexOf(p) + 1) + '</span>' +
+        '<span class="nick">' + p.nick + '</span>' +
+        '<span class="team hide-s" style="color:' + (p.color || "#6d6d76") + '">' + (p.team || "—") + '</span>' +
+        '<span class="num">' + p.score + '</span>' +
+        '<span class="num">' + Math.round(p.elo) + '</span>' +
+      '</div>').join("");
+  }
+
+  function showProfile(nick) {
+    const p = PLAYERS.find(x => x.nick === nick);
+    if (!p) return;
+    const rate = p.games ? Math.round(p.wins / p.games * 100) : 0;
+    $("pAv").textContent = p.nick[0].toUpperCase();
+    $("pNick").textContent = p.nick;
+    $("pTeam").textContent = p.team || "Без команды";
+    $("pTeam").style.color = p.color || "#8b8b93";
+    $("pElo").textContent = Math.round(p.elo);
+    $("pStats").innerHTML = [
+      ["Игр", p.games], ["Побед", p.wins], ["Винрейт", rate + "%"],
+      ["KDA", kdaOf(p)], ["Уровень игры", levelOf(p)], ["Место в топе", "#" + rankOf(p.nick)]
+    ].map(s => '<div class="p-stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join("");
+    $("pEvents").innerHTML = (p.events || []).length
+      ? '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th style="text-align:right">Очки</th><th style="text-align:right">ELO</th></tr></thead><tbody>' +
+        p.events.map(e =>
+          '<tr><td><b>' + e.n + '</b></td><td>' + fmtDate(e.date) + '</td><td>' + e.p +
+          '</td><td class="num">' + e.s + '</td><td class="num">+' + e.d + '</td></tr>').join("") +
+        '</tbody></table>'
+      : '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
+    $("topWrap").hidden = true;
+    $("profile").hidden = false;
+    $("profile").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function hideProfile() {
+    $("profile").hidden = true;
+    $("topWrap").hidden = false;
+  }
+
+  // строка топа → личная страница; адрес вида players.html#player/Nick работает как ссылка
+  $("playersBody").addEventListener("click", e => {
+    const row = e.target.closest(".lb-row[data-nick]");
+    if (row) location.hash = "player/" + encodeURIComponent(row.dataset.nick);
+  });
+  $("backBtn").addEventListener("click", () => { location.hash = "players"; });
+  $("search").addEventListener("input", renderTop);
+  document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-sort]").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    sortKey = b.dataset.sort;
+    renderTop();
+    if (!$("profile").hidden) showProfile($("pNick").textContent);
+  }));
+  window.addEventListener("hashchange", () => {
+    const m = location.hash.match(/^#player\/(.+)$/);
+    if (m) showProfile(decodeURIComponent(m[1]));
+    else hideProfile();
+  });
+
+  // ===== Загрузка статистики с сервера (players.json) =====
+  async function loadData() {
+    try {
+      const resp = await fetch("players.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (Array.isArray(data.players) && data.players.length) {
+        PLAYERS.splice(0, PLAYERS.length, ...data.players);
+        $("dataNote").innerHTML = "Данные с сервера · обновлено: <b>" + data.updated + "</b>";
+      } else {
+        $("dataNote").textContent = "На сервере пока нет игроков со статистикой.";
+      }
+    } catch (e) {
+      // players.json ещё не выгружен — показываем примерные данные
+      $("dataNote").textContent = "Пример данных: players.json с сервера ещё не выгружался.";
+    }
+    renderTop();
+    if (/^#player\//.test(location.hash)) showProfile(decodeURIComponent(location.hash.slice(8)));
+  }
+  loadData();
+</script>
+</body>
+</html>
