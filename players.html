@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Игроки — Eternity</title>
-<meta name="description" content="Топ игроков чемпионата Eternity: ELO, очки, победы, поиск по нику и личные страницы со статистикой и сыгранными чемпионатами.">
+<meta name="description" content="Топ игроков чемпионата Eternity: ELO, K/D, уровень игры, поиск по нику и личные страницы со статистикой и сыгранными чемпионатами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
   <div class="wrap">
     <div class="label">Статистика</div>
     <h2 class="sec-title">Игроки и рейтинг</h2>
-    <p class="sec-sub">Топ по ELO, очкам и победам, поиск по нику и личная страница со статистикой и сыгранными чемпионатами.</p>
+    <p class="sec-sub">Топ по ELO, K/D и уровню игры, поиск по нику и личная страница со статистикой и сыгранными чемпионатами.</p>
 
     <div id="topWrap">
       <div class="tools">
@@ -44,7 +44,7 @@
 
       <div class="lb">
         <div class="lb-row head">
-          <span>#</span><span>Игрок</span><span class="hide-s">Команда</span><span class="num">Очки</span><span class="num">ELO</span>
+          <span>#</span><span>Игрок</span><span class="num">K/D</span><span class="num">Уровень</span><span class="num">ELO</span>
         </div>
         <div id="playersBody"></div>
       </div>
@@ -125,13 +125,19 @@
   const bySort = () => PLAYERS.slice().sort((a, b) => b[sortKey] - a[sortKey]);
   const rankOf = nick => bySort().findIndex(p => p.nick === nick) + 1;
   const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
-  const kdaOf = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
-  // Уровень игры по лучшему месту в чемпионатах: 1→S, 2→A, …, 6→E, 7+→F, без ивентов → «—»
+  const kdOf = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
+  // Голова игрока (скин) с фолбэком на букву, если сервис недоступен
+  const av = n => '<img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) +
+    '/48" alt="" onerror="this.remove()">';
+  // Уровень игры: оценка каждого из последних до 10 чемпионатов по месту
+  // (1→S, 2→A, …, 6→E, 7+→F), среднее с округлением. Матчей меньше 10 —
+  // считается по сыгранным: S S A → примерно S.
+  const placeRank = p => Math.max(0, Math.min(6, 7 - p));
   const levelOf = p => {
-    const places = (p.events || []).map(e => e.p).filter(n => n > 0);
-    if (!places.length) return "—";
-    const best = Math.min.apply(null, places);
-    return best === 1 ? "S" : (best <= 6 ? String.fromCharCode(64 + best) : "F");
+    const evs = (p.events || []).filter(e => e.p > 0).slice(-10);
+    if (!evs.length) return "—";
+    const avg = evs.reduce((s, e) => s + placeRank(e.p), 0) / evs.length;
+    return ["F","E","D","C","B","A","S"][Math.round(avg)];
   };
 
   function renderTop() {
@@ -146,9 +152,9 @@
     body.innerHTML = list.map(p =>
       '<div class="lb-row click" data-nick="' + p.nick + '">' +
         '<span class="place">' + (all.indexOf(p) + 1) + '</span>' +
-        '<span class="nick">' + p.nick + '</span>' +
-        '<span class="team hide-s" style="color:' + (p.color || "#6d6d76") + '">' + (p.team || "—") + '</span>' +
-        '<span class="num">' + p.score + '</span>' +
+        '<span class="nick">' + av(p.nick) + p.nick + '</span>' +
+        '<span class="num">' + kdOf(p) + '</span>' +
+        '<span class="num">' + levelOf(p) + '</span>' +
         '<span class="num">' + Math.round(p.elo) + '</span>' +
       '</div>').join("");
   }
@@ -158,13 +164,15 @@
     if (!p) return;
     const rate = p.games ? Math.round(p.wins / p.games * 100) : 0;
     $("pAv").textContent = p.nick[0].toUpperCase();
+    $("pAv").insertAdjacentHTML("afterbegin",
+      '<img src="https://mc-heads.net/avatar/' + encodeURIComponent(p.nick) + '/64" alt="" onerror="this.remove()">');
     $("pNick").textContent = p.nick;
     $("pTeam").textContent = p.team || "Без команды";
     $("pTeam").style.color = p.color || "#8b8b93";
     $("pElo").textContent = Math.round(p.elo);
     $("pStats").innerHTML = [
       ["Игр", p.games], ["Побед", p.wins], ["Винрейт", rate + "%"],
-      ["KDA", kdaOf(p)], ["Уровень игры", levelOf(p)], ["Место в топе", "#" + rankOf(p.nick)]
+      ["K/D", kdOf(p)], ["Уровень игры", levelOf(p)], ["Место в топе", "#" + rankOf(p.nick)]
     ].map(s => '<div class="p-stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join("");
     $("pEvents").innerHTML = (p.events || []).length
       ? '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th style="text-align:right">Очки</th><th style="text-align:right">ELO</th></tr></thead><tbody>' +

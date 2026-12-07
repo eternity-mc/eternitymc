@@ -189,7 +189,8 @@
     document.getElementById("topList").innerHTML = list.map((p, i) =>
       '<div class="top-row">' +
         '<span class="place">' + (i + 1) + '</span>' +
-        '<span class="nick">' + p.nick + '</span>' +
+        '<span class="nick"><img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(p.nick) +
+          '/48" alt="" onerror="this.remove()">' + p.nick + '</span>' +
         '<span class="elo">' + Math.round(p.elo) + '<small>ELO</small></span>' +
       '</div>').join("");
   }
