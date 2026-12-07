@@ -99,7 +99,10 @@
   let EVENTS = [];
 
   const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
-  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  // §-коды цвета из старых записей events.json вычищаются
+  const strip = s => String(s == null ? "" : s).replace(/§./g, "");
+  const esc = s => strip(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const av = n => '<img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) +
     '/48" alt="" onerror="this.remove()">';
   const keyOf = ev => ev.name + "|" + ev.date;
@@ -117,7 +120,8 @@
   function renderList() {
     $("evCards").innerHTML = EVENTS.map((ev, i) =>
       '<div class="ev-card" data-i="' + i + '">' +
-        '<div class="ev-date">' + fmtDate(ev.date) + '<span>' + esc(ev.time || "архив") + '</span></div>' +
+        '<div class="ev-date">' + fmtDate(ev.date) + '<span>' +
+          (ev.time ? esc(ev.time) + ' по МСК' : 'архив') + '</span></div>' +
         '<div class="ev-mid">' +
           '<div class="ev-name">' + esc(ev.name) + '</div>' +
           '<div class="ev-meta">' + (ev.participants || ev.players.length) + ' ' +
@@ -139,11 +143,11 @@
     const ev = EVENTS.find(e => keyOf(e) === key);
     if (!ev) { hideDetail(); return; }
     const players = playersOf(ev);
-    $("evDDate").textContent = fmtDate(ev.date) + (ev.time ? " · " + ev.time : "");
+    $("evDDate").textContent = fmtDate(ev.date) + (ev.time ? " · " + ev.time + " по МСК" : "");
     $("evDName").textContent = ev.name;
     $("evDMeta").textContent = [
       ev.games ? "Игр сыграно: " + ev.games + (ev.planned ? "/" + ev.planned : "") : null,
-      ev.winner ? "Победитель: " + (ev.winner.team || ev.winner.nick) : null
+      ev.winner ? "Победитель: " + strip(ev.winner.team || ev.winner.nick) : null
     ].filter(Boolean).join(" · ") ||
       "Историческая запись: команды и K/D тогда не сохранялись.";
     $("evDParts").textContent = ev.participants || players.length;
