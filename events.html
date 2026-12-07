@@ -52,7 +52,7 @@
       <div id="evDTeams" hidden>
         <div class="label" style="margin-top:26px">Топ команд</div>
         <table style="margin-top:10px">
-          <thead><tr><th>#</th><th>Команда</th><th style="text-align:right">Очки</th></tr></thead>
+          <thead><tr><th style="width:50px">#</th><th style="width:170px">Команда</th><th>Состав</th><th style="text-align:right;width:90px">Очки</th></tr></thead>
           <tbody id="evDTeamsBody"></tbody>
         </table>
       </div>
@@ -160,10 +160,20 @@
 
     const teams = ev.teams || [];
     $("evDTeams").hidden = !teams.length;
-    $("evDTeamsBody").innerHTML = teams.map((t, i) =>
-      '<tr><td class="place">' + (i + 1) + '</td>' +
-      '<td><b style="color:' + esc(t.color || "#E9C400") + '">' + esc(t.name) + '</b></td>' +
-      '<td class="num">' + t.points + '</td></tr>').join("");
+    // Состав — участники ивента с названием команды (название сравнивается
+    // без §-кодов цвета); голова перед ником, ник ведёт на профиль игрока
+    $("evDTeamsBody").innerHTML = teams.map((t, i) => {
+      const members = players.filter(p => p.team && strip(p.team) === strip(t.name));
+      const roster = members.length
+        ? members.map(p =>
+            '<a href="players.html#player/' + encodeURIComponent(p.nick) + '">' +
+            av(p.nick) + esc(p.nick) + '</a>').join(", ")
+        : '<span style="color:#83838d">—</span>';
+      return '<tr><td class="place">' + (i + 1) + '</td>' +
+        '<td><b style="color:' + esc(t.color || "#E9C400") + '">' + esc(t.name) + '</b></td>' +
+        '<td class="ev-roster">' + roster + '</td>' +
+        '<td class="num">' + t.points + '</td></tr>';
+    }).join("");
 
     const hasTeam = players.some(p => p.team);
     $("evDHead").innerHTML = hasTeam

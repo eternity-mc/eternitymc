@@ -424,6 +424,9 @@
   .ev-detail td a:hover{color:var(--gold-1);text-decoration:underline}
   /* клик по всей строке ведёт на ту же страницу, что и ссылка в ней */
   .p-events tr[data-href],.ev-detail tr[data-href]{cursor:pointer}
+  /* состав команды в «Топ команд»: головы участников перед никами */
+  .ev-roster{font-size:12.5px;color:#b9b9c2}
+  .ev-roster .av{width:18px;height:18px;margin-right:5px}
   @media(max-width:960px){
     .ev-card{grid-template-columns:1fr;gap:8px}
     .ev-go{display:none}
