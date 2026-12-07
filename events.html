@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чемпионаты — Eternity</title>
+<meta name="description" content="Архив сыгранных чемпионатов Eternity: участники, итоговые таблицы, K/D, ELO и топ команд.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="logo grad-text">ETERNITY</a>
+    <div class="nav-links">
+      <a href="index.html#about">О сервере</a>
+      <a href="players.html">Игроки</a>
+      <a href="events.html" style="color:var(--gold-1)">Чемпионаты</a>
+    </div>
+    <div class="nav-right">
+      <span class="lang">RU</span>
+      <a class="btn btn-gold" href="index.html#join">Играть</a>
+    </div>
+  </div>
+</nav>
+
+<section id="events" style="border-bottom:none">
+  <div class="wrap">
+    <div class="label">Архив</div>
+    <h2 class="sec-title">Чемпионаты</h2>
+    <p class="sec-sub">Все сыгранные ивенты: участники, итоговые таблицы, ELO и топ команд.</p>
+
+    <div id="evList">
+      <div class="ev-list" id="evCards"></div>
+      <p class="lb-note" id="evNote">Загрузка данных…</p>
+    </div>
+
+    <!-- Итоги одного чемпионата -->
+    <div class="ev-detail" id="evDetail" hidden>
+      <div class="ev-d-top">
+        <div>
+          <div class="label" id="evDDate"></div>
+          <div class="p-nick" id="evDName"></div>
+          <div class="ev-meta" id="evDMeta"></div>
+        </div>
+        <div class="p-elo"><b id="evDParts"></b><span id="evDPartsLbl">участников</span></div>
+      </div>
+
+      <div id="evDTeams" hidden>
+        <div class="label" style="margin-top:26px">Топ команд</div>
+        <table style="margin-top:10px">
+          <thead><tr><th>#</th><th>Команда</th><th style="text-align:right">Очки</th></tr></thead>
+          <tbody id="evDTeamsBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:26px">
+        <div class="label">Итоговая таблица</div>
+        <table style="margin-top:10px">
+          <thead id="evDHead"></thead>
+          <tbody id="evDPlayers"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:22px">
+        <button class="btn btn-ghost" id="evBack">← Ко всем чемпионатам</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-in">
+    <a href="index.html" class="logo grad-text" style="font-size:17px">ETERNITY</a>
+    <div style="display:flex;gap:22px;flex-wrap:wrap">
+      <a href="index.html#about">О сервере</a>
+      <a href="players.html">Игроки</a>
+      <a href="events.html">Чемпионаты</a>
+      <a href="#" id="discordFoot">Discord</a>
+    </div>
+    <div class="copyr">© 2026 Eternity · Java Edition 1.21.11</div>
+  </div>
+  <div class="foot-legal wrap">
+    Eternity — любительский фанатский проект. Не аффилирован с Mojang Studios и Microsoft; Minecraft — товарный знак Mojang Studios.
+    Сайт не собирает персональные данные: публикуются только игровые ники и игровая статистика в соответствии с 152-ФЗ.
+  </div>
+</footer>
+
+<script>
+  const DISCORD_URL = "https://discord.gg/5ykMa3s5Dk";
+  document.getElementById("discordFoot").href = DISCORD_URL;
+
+  const $ = id => document.getElementById(id);
+  // Объединённый список: events.json (полные записи с командами и K/D)
+  // + история из players.json (старые ивенты — только места и очки)
+  let EVENTS = [];
+
+  const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
+  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const av = n => '<img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) +
+    '/48" alt="" onerror="this.remove()">';
+  const keyOf = ev => ev.name + "|" + ev.date;
+  const playersOf = ev => ev.players.slice().sort((a, b) => a.place - b.place);
+  const kd = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
+  const deltaStr = d => d == null ? "—" : (d >= 0 ? "+" : "") + (Math.round(d * 10) / 10);
+  // 1 участник / 2 участника / 5 участников
+  const plural = (n, one, few, many) => {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  };
+
+  function renderList() {
+    $("evCards").innerHTML = EVENTS.map((ev, i) =>
+      '<div class="ev-card" data-i="' + i + '">' +
+        '<div class="ev-date">' + fmtDate(ev.date) + '<span>' + esc(ev.time || "архив") + '</span></div>' +
+        '<div class="ev-mid">' +
+          '<div class="ev-name">' + esc(ev.name) + '</div>' +
+          '<div class="ev-meta">' + (ev.participants || ev.players.length) + ' ' +
+            plural(ev.participants || ev.players.length, "участник", "участника", "участников") +
+            (ev.games ? ' · игр: ' + ev.games + (ev.planned ? '/' + ev.planned : '') : '') +
+            (ev.winner ? ' · победитель: <b style="color:' + esc(ev.winner.color || "#E9C400") + '">' +
+              esc(ev.winner.team || ev.winner.nick) + '</b>' : '') +
+          '</div>' +
+          '<div class="ev-heads">' + playersOf(ev).slice(0, 3).map(p => av(p.nick)).join("") + '</div>' +
+        '</div>' +
+        '<div class="ev-go">Смотреть →</div>' +
+      '</div>').join("");
+    $("evNote").textContent = EVENTS.length
+      ? "Всего чемпионатов: " + EVENTS.length + " · новые сверху"
+      : "Пока нет сыгранных чемпионатов — первый ивент ещё впереди.";
+  }
+
+  function showEvent(key) {
+    const ev = EVENTS.find(e => keyOf(e) === key);
+    if (!ev) { hideDetail(); return; }
+    const players = playersOf(ev);
+    $("evDDate").textContent = fmtDate(ev.date) + (ev.time ? " · " + ev.time : "");
+    $("evDName").textContent = ev.name;
+    $("evDMeta").textContent = [
+      ev.games ? "Игр сыграно: " + ev.games + (ev.planned ? "/" + ev.planned : "") : null,
+      ev.winner ? "Победитель: " + (ev.winner.team || ev.winner.nick) : null
+    ].filter(Boolean).join(" · ") ||
+      "Историческая запись: команды и K/D тогда не сохранялись.";
+    $("evDParts").textContent = ev.participants || players.length;
+    $("evDPartsLbl").textContent = plural(ev.participants || players.length,
+      "участник", "участника", "участников");
+
+    const teams = ev.teams || [];
+    $("evDTeams").hidden = !teams.length;
+    $("evDTeamsBody").innerHTML = teams.map((t, i) =>
+      '<tr><td class="place">' + (i + 1) + '</td>' +
+      '<td><b style="color:' + esc(t.color || "#E9C400") + '">' + esc(t.name) + '</b></td>' +
+      '<td class="num">' + t.points + '</td></tr>').join("");
+
+    const hasTeam = players.some(p => p.team);
+    $("evDHead").innerHTML = hasTeam
+      ? '<tr><th>#</th><th>Игрок</th><th>Команда</th><th style="text-align:right">Очки</th>' +
+        '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>'
+      : '<tr><th>#</th><th>Игрок</th><th style="text-align:right">Очки</th>' +
+        '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>';
+    $("evDPlayers").innerHTML = players.map(p =>
+      '<tr><td class="place">' + p.place + '</td>' +
+      '<td class="nick">' + av(p.nick) + esc(p.nick) + '</td>' +
+      (hasTeam ? '<td>' + (p.team
+        ? '<b style="color:' + esc(p.color || "#E9C400") + '">' + esc(p.team) + '</b>' : '—') + '</td>' : '') +
+      '<td class="num">' + p.score + '</td>' +
+      '<td class="num">' + kd(p) + '</td>' +
+      '<td class="num">' + deltaStr(p.delta) + '</td></tr>').join("");
+
+    $("evList").hidden = true;
+    $("evDetail").hidden = false;
+    $("evDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function hideDetail() {
+    $("evDetail").hidden = true;
+    $("evList").hidden = false;
+  }
+
+  function route() {
+    const m = location.hash.match(/^#event\/(.+)$/);
+    if (m) showEvent(decodeURIComponent(m[1]));
+    else hideDetail();
+  }
+
+  $("evCards").addEventListener("click", e => {
+    const card = e.target.closest(".ev-card");
+    if (card) location.hash = "event/" + encodeURIComponent(keyOf(EVENTS[+card.dataset.i]));
+  });
+  $("evBack").addEventListener("click", () => { location.hash = "events"; });
+  window.addEventListener("hashchange", route);
+
+  // ===== Данные: events.json (новые ивенты) + players.json (история) =====
+  async function loadData() {
+    let full = [];
+    try {
+      const resp = await fetch("events.json", { cache: "no-store" });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data.events)) full = data.events;
+      }
+    } catch (e) { /* events.json ещё не выгружался */ }
+
+    // История из профилей: группировка записей игроков по «название + дата».
+    // Ивенты, уже попавшие в events.json, не дублируем.
+    try {
+      const resp = await fetch("players.json", { cache: "no-store" });
+      if (resp.ok) {
+        const data = await resp.json();
+        const seen = {};
+        full.forEach(ev => { seen[keyOf(ev)] = true; });
+        const hist = {};
+        (data.players || []).forEach(p => (p.events || []).forEach(e => {
+          const key = e.n + "|" + e.date;
+          if (seen[key]) return;
+          if (!hist[key]) hist[key] = { name: e.n, date: e.date, players: [] };
+          hist[key].players.push({ nick: p.nick, place: e.p, score: e.s, delta: e.d });
+        }));
+        Object.values(hist).forEach(ev => full.push(ev));
+      }
+    } catch (e) { /* players.json ещё нет */ }
+
+    full.sort((a, b) =>
+      (b.date + " " + (b.time || "")).localeCompare(a.date + " " + (a.time || "")));
+    EVENTS = full;
+    renderList();
+    route();
+  }
+  loadData();
+</script>
+</body>
+</html>

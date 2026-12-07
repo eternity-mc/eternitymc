@@ -396,6 +396,35 @@
     font-size:11px;line-height:1.7;color:#7d7d87;
   }
 
+  /* ===== ЧЕМПИОНАТЫ ===== */
+  .ev-list{margin-top:26px;border:1px solid var(--line);background:var(--panel)}
+  .ev-card{
+    display:grid;grid-template-columns:120px 1fr auto;gap:20px;align-items:center;
+    padding:18px 22px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s;
+  }
+  .ev-card:last-child{border-bottom:none}
+  .ev-card:hover{background:var(--panel-2)}
+  .ev-date{font-style:italic;font-weight:900;font-size:17px;color:var(--gold-1);line-height:1.1}
+  .ev-date span{display:block;font-style:normal;font-weight:800;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-top:5px}
+  .ev-name{font-style:italic;font-weight:900;font-size:19px;letter-spacing:-.01em}
+  .ev-meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .ev-heads{margin-top:8px;line-height:0}
+  .ev-heads img{width:26px;height:26px;border-radius:4px;image-rendering:pixelated;
+    margin-left:-7px;border:1px solid var(--line);vertical-align:middle}
+  .ev-heads img:first-child{margin-left:0}
+  .ev-go{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--gold-1);white-space:nowrap}
+  .ev-detail{margin-top:26px;border:1px solid var(--line);background:var(--panel);
+    padding:26px;scroll-margin-top:86px}
+  .ev-d-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  table .place{font-style:italic;font-weight:900;color:var(--gold-1)}
+  @media(max-width:960px){
+    .ev-card{grid-template-columns:1fr;gap:8px}
+    .ev-go{display:none}
+    .ev-detail{padding:18px}
+  }
+
   @media(max-width:960px){
     .hero-full{min-height:78vh}
     .hero-full-in{padding:96px 24px 72px}
