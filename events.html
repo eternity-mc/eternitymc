@@ -242,9 +242,13 @@
     } catch (e) { /* events.json ещё не выгружался */ }
 
     // История из профилей группируется по «название + дата».
-    // Если ивент уже есть в events.json — состав там полный, из истории
-    // добавляются только отсутствующие игроки; ивентов без записи в
-    // events.json (старые, до выгрузки) — собираются из истории целиком.
+    // Строка истории, точно совпавшая с опубликованным составом
+    // (ник + место + очки), — результат уже в events.json. Строки без
+    // совпадения НЕ вклеиваются в ивенты чужого дня/времени (иначе
+    // 07.12.2026 storkth7rd со своего неопубликованного ивента попадал
+    // в ивент 13:41 к skywhywalker1 — два первых места в одной таблице),
+    // а собираются отдельной исторической записью. Ивентов без записи
+    // в events.json (старые, до выгрузки) — собираются из истории целиком.
     try {
       const resp = await fetch("players.json", { cache: "no-store" });
       if (resp.ok) {
@@ -266,14 +270,18 @@
             }
           });
           const evs = full.filter(ev => keyOf(ev) === key);
+          const sep = key.lastIndexOf("|");
           if (!evs.length) {
-            const sep = key.lastIndexOf("|");
             full.push({ name: key.slice(0, sep), date: key.slice(sep + 1), players: rows });
-          } else {
-            rows.forEach(r => {
-              const ev = evs.find(x => !x.players.some(pl => pl.nick === r.nick));
-              if (ev) ev.players.push(r);
-            });
+            return;
+          }
+          const rest = rows.filter(r => !evs.some(ev => ev.players.some(pl =>
+            pl.nick === r.nick && pl.place === r.place && pl.score === r.score)));
+          if (rest.length) {
+            // своя страница (id не совпадает ни с одним id из events.json):
+            // клик по карточке не откроет чужой опубликованный ивент
+            full.push({ id: "hist_" + key, name: key.slice(0, sep),
+              date: key.slice(sep + 1), players: rest });
           }
         });
       }
