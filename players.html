@@ -185,9 +185,12 @@
     $("pEvents").innerHTML = (p.events || []).length
       ? '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th style="text-align:right">Очки</th><th style="text-align:right">ELO</th></tr></thead><tbody>' +
         p.events.map((e, i) => {
-          // № = количество сыгранных игроком ивентов; ссылка — на страницу ивента
-          const h = e.n && e.date
-            ? "events.html#event/" + encodeURIComponent(e.n + "|" + e.date) : "";
+          // № = количество сыгранных игроком ивентов; ссылка — на страницу
+          // ивента: точная по id (новые записи), по «название|дата» — старые
+          const h = e.id
+            ? "events.html#event/" + encodeURIComponent(e.id)
+            : (e.n && e.date
+                ? "events.html#event/" + encodeURIComponent(e.n + "|" + e.date) : "");
           const label = "Ивент #" + (i + 1);
           return '<tr' + (h ? ' data-href="' + h + '"' : "") + '>' +
             '<td>' + (h ? '<a href="' + h + '"><b>' + label + '</b></a>'

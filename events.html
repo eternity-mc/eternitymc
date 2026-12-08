@@ -242,13 +242,14 @@
     } catch (e) { /* events.json ещё не выгружался */ }
 
     // История из профилей группируется по «название + дата».
-    // Строка истории, точно совпавшая с опубликованным составом
-    // (ник + место + очки), — результат уже в events.json. Строки без
-    // совпадения НЕ вклеиваются в ивенты чужого дня/времени (иначе
-    // 07.12.2026 storkth7rd со своего неопубликованного ивента попадал
-    // в ивент 13:41 к skywhywalker1 — два первых места в одной таблице),
-    // а собираются отдельной исторической записью. Ивентов без записи
-    // в events.json (старые, до выгрузки) — собираются из истории целиком.
+    // Новые строки несут id ивента: он связывает строку с точной записью
+    // events.json (строка дописывается только в «свой» ивент) или — если
+    // такого ивента в events.json ещё нет — с её собственной исторической
+    // страницей. Строки без id (старые) сопоставляются по «ник + место +
+    // очки»: точное совпадение — результат уже на сайте, без совпадения —
+    // отдельная историческая запись. Слепой вклейки в «первое подходящее»
+    // событие больше нет: 07.12.2026 storkth7rd иначе попадал в ивент
+    // 13:41 к skywhywalker1 — два первых места в одной таблице.
     try {
       const resp = await fetch("players.json", { cache: "no-store" });
       if (resp.ok) {
@@ -258,30 +259,50 @@
           if (!e.n || !e.date) return;
           const key = e.n + "|" + e.date;
           (buckets[key] = buckets[key] || []).push(
-            { nick: p.nick, place: e.p, score: e.s, delta: e.d });
+            { nick: p.nick, place: e.p, score: e.s, delta: e.d, id: e.id || "" });
         }));
         Object.keys(buckets).forEach(key => {
-          // Строка-дубль (ник+место+очки) — один и тот же результат: два ивента
-          // в один день под одним именем в истории неразличимы, не дублируем.
+          // Строка-дубль (ник+место+очки+id) — один и тот же результат:
+          // два ивента в один день под одним именем в истории неразличимы.
           const rows = [];
           buckets[key].forEach(r => {
-            if (!rows.some(x => x.nick === r.nick && x.place === r.place && x.score === r.score)) {
+            if (!rows.some(x => x.nick === r.nick && x.place === r.place &&
+                x.score === r.score && x.id === r.id)) {
               rows.push(r);
             }
           });
           const evs = full.filter(ev => keyOf(ev) === key);
           const sep = key.lastIndexOf("|");
-          if (!evs.length) {
-            full.push({ name: key.slice(0, sep), date: key.slice(sep + 1), players: rows });
-            return;
-          }
-          const rest = rows.filter(r => !evs.some(ev => ev.players.some(pl =>
-            pl.nick === r.nick && pl.place === r.place && pl.score === r.score)));
+          const name = key.slice(0, sep), date = key.slice(sep + 1);
+          const byId = {};   // строки с id, которого нет в events.json
+          const rest = [];   // старые строки без id, не совпавшие с составом
+          rows.forEach(r => {
+            if (r.id) {
+              const ev = full.find(x => x.id === r.id);
+              if (ev) {
+                // id совпал с опубликованным ивентом — строка его участника
+                if (!ev.players.some(pl => pl.nick === r.nick)) ev.players.push(r);
+                return;
+              }
+              (byId[r.id] = byId[r.id] || []).push(r);
+              return;
+            }
+            if (!evs.some(x => x.players.some(pl =>
+                pl.nick === r.nick && pl.place === r.place && pl.score === r.score))) {
+              rest.push(r);
+            }
+          });
+          // Каждая неопубликованная запись — своя страница по реальному id;
+          // время ивента берётся из id (2026-12-07_13-41 → 13:41)
+          Object.keys(byId).forEach(id => {
+            const m = /^\d{4}-\d{2}-\d{2}_(\d{2})-(\d{2})$/.exec(id);
+            full.push({ id, name, date, time: m ? m[1] + ":" + m[2] : undefined,
+              players: byId[id] });
+          });
+          // Строки без id: своя историческая запись, не вклейка в чужой ивент
           if (rest.length) {
-            // своя страница (id не совпадает ни с одним id из events.json):
-            // клик по карточке не откроет чужой опубликованный ивент
-            full.push({ id: "hist_" + key, name: key.slice(0, sep),
-              date: key.slice(sep + 1), players: rest });
+            full.push({ id: evs.length ? "hist_" + key : undefined,
+              name, date, players: rest });
           }
         });
       }
