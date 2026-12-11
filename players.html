@@ -196,7 +196,9 @@
                         : '<b>' + label + '</b>') + '</td>' +
             '<td>' + fmtDate(e.date) + '</td><td>' + e.p +
             '</td><td class="num">' + e.s + '</td><td class="num">+' + e.d + '</td></tr>';
-        }).join("") +
+        // новые ивенты сверху; «Ивент №» остаётся хронологическим (i — порядок
+        // из players.json, там записи идут от старых к новым)
+        }).reverse().join("") +
         '</tbody></table>'
       : '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
     $("topWrap").hidden = true;
