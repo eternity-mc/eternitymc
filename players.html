@@ -68,6 +68,7 @@
       <div class="p-events">
         <div class="label">Сыгранные чемпионаты</div>
         <div id="pEvents"></div>
+        <div class="pager" id="pPager"></div>
       </div>
       <div style="margin-top:22px">
         <button class="btn btn-ghost" id="backBtn">← Ко всем игрокам</button>
@@ -128,24 +129,140 @@
   const esc = s => String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   let sortKey = "elo";
+  let EVENTS_FULL = [];
+  let profileNick = null;
+  let eventPage = 0;
+  const EVENTS_PER_PAGE = 10;
+  const GAME_NAMES = {
+    beeptest: "Beeptest", spleef: "Spleef", kickdown: "KickDown",
+    pvpchaos: "PvpChaos", fasthg: "Fast Hunger Games",
+    parkour: "Parkour", dodgebolt: "Dodgebolt"
+  };
+  const gameName = id => {
+    const s = String(id || "").toLowerCase();
+    if (GAME_NAMES[s]) return GAME_NAMES[s];
+    if (s.startsWith("final-")) {
+      const sub = s.slice(6);
+      return "Финал · " + (GAME_NAMES[sub] || sub);
+    }
+    return String(id || "—");
+  };
 
   const bySort = () => PLAYERS.slice().sort((a, b) => b[sortKey] - a[sortKey]);
   const rankOf = nick => bySort().findIndex(p => p.nick === nick) + 1;
   const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
-  const kdOf = p => p.kills == null ? "—" : (p.deaths ? (p.kills / p.deaths).toFixed(2) : String(p.kills));
+  const kdStr = (k, d) => k == null ? "—" : (d ? (k / d).toFixed(2) : String(k));
+  const kdOf = p => kdStr(p.kills, p.deaths);
   // Голова игрока (скин) с фолбэком на букву, если сервис недоступен
   const av = n => '<img class="av" src="https://mc-heads.net/avatar/' + encodeURIComponent(n) +
     '/48" alt="" onerror="this.remove()">';
+  // Уровень игры по месту в ивенте: 1→S, 2→A, …, 6→E, 7+→F
+  const levelFromPlace = place => ["F","E","D","C","B","A","S"][Math.max(0, Math.min(6, 7 - place))];
+  const placeRank = p => Math.max(0, Math.min(6, 7 - p));
   // Уровень игры: оценка каждого из последних до 10 чемпионатов по месту
   // (1→S, 2→A, …, 6→E, 7+→F), среднее с округлением. Матчей меньше 10 —
   // считается по сыгранным: S S A → примерно S.
-  const placeRank = p => Math.max(0, Math.min(6, 7 - p));
   const levelOf = p => {
     const evs = (p.events || []).filter(e => e.p > 0).slice(-10);
     if (!evs.length) return "—";
     const avg = evs.reduce((s, e) => s + placeRank(e.p), 0) / evs.length;
     return ["F","E","D","C","B","A","S"][Math.round(avg)];
   };
+
+  function signed(n) {
+    return (n > 0 ? "+" : "") + n;
+  }
+
+  // Ивент из events.json для строки истории профиля (по id, у старых записей — по совпадению)
+  function findEventEntry(p, e) {
+    if (e.id) {
+      return EVENTS_FULL.find(ev => ev.id === e.id) || null;
+    }
+    return EVENTS_FULL.find(ev => ev.name === e.n && ev.date === e.date &&
+      (ev.players || []).some(pl => pl.nick === p.nick && pl.place === e.p && pl.score === e.s)) || null;
+  }
+
+  function eventStatsFor(p, e) {
+    if (e.kills != null || e.deaths != null) {
+      return { kills: e.kills || 0, deaths: e.deaths || 0 };
+    }
+    const ev = findEventEntry(p, e);
+    const pl = ev && (ev.players || []).find(x => x.nick === p.nick);
+    return pl ? { kills: pl.kills || 0, deaths: pl.deaths || 0 } : null;
+  }
+
+  function gamesFor(p, e) {
+    const ev = findEventEntry(p, e);
+    if (!ev || !Array.isArray(ev.gameResults)) return [];
+    return ev.gameResults.map(g => {
+      const pl = (g.players || []).find(x => x.nick === p.nick);
+      return pl ? { id: g.id, place: pl.place, score: pl.score,
+        kills: pl.kills || 0, deaths: pl.deaths || 0 } : null;
+    }).filter(Boolean);
+  }
+
+  function renderPager(el, page, pages, kind) {
+    if (!el) return;
+    if (pages <= 1) {
+      el.innerHTML = "";
+      return;
+    }
+    el.innerHTML =
+      '<button class="pill" data-' + kind + '-page="' + (page - 1) + '"' + (page <= 0 ? " disabled" : "") + '>← Назад</button>' +
+      '<span class="page-info">Стр. ' + (page + 1) + ' из ' + pages + '</span>' +
+      '<button class="pill" data-' + kind + '-page="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + '>Вперёд →</button>';
+  }
+
+  function renderProfileEvents(p) {
+    const all = (p.events || []).map((e, i) => ({ e, num: i + 1 })).reverse();
+    const pages = Math.max(1, Math.ceil(all.length / EVENTS_PER_PAGE));
+    eventPage = Math.max(0, Math.min(eventPage, pages - 1));
+    if (!all.length) {
+      $("pEvents").innerHTML = '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
+      renderPager($("pPager"), 0, 1, "events");
+      return;
+    }
+    const slice = all.slice(eventPage * EVENTS_PER_PAGE, (eventPage + 1) * EVENTS_PER_PAGE);
+    $("pEvents").innerHTML =
+      '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th>Уровень</th>' +
+      '<th style="text-align:right">K/D</th><th style="text-align:right">Очки</th>' +
+      '<th style="text-align:right">ELO</th><th></th></tr></thead><tbody>' +
+      slice.map(({ e, num }) => {
+        // ссылка — на страницу ивента: точная по id (новые записи), по «название|дата» — старые
+        const h = e.id
+          ? "events.html#event/" + encodeURIComponent(e.id)
+          : (e.n && e.date
+              ? "events.html#event/" + encodeURIComponent(e.n + "|" + e.date) : "");
+        const stats = eventStatsFor(p, e);
+        const lvl = e.p > 0 ? levelFromPlace(e.p) : "—";
+        const games = gamesFor(p, e);
+        const row = '<tr' + (h ? ' data-href="' + h + '"' : "") + '>' +
+          '<td>' + (h ? '<a href="' + h + '"><b>Ивент #' + num + '</b></a>'
+                      : '<b>Ивент #' + num + '</b>') + '</td>' +
+          '<td>' + fmtDate(e.date) + '</td><td>' + e.p + '</td>' +
+          '<td><span class="lvl lvl-' + lvl + '">' + lvl + '</span></td>' +
+          '<td class="num">' + (stats ? kdStr(stats.kills, stats.deaths) : "—") + '</td>' +
+          '<td class="num">' + e.s + '</td><td class="num">' + signed(e.d) + '</td>' +
+          '<td style="text-align:right">' + (games.length
+            ? '<button class="ev-toggle" data-games="' + num + '">Игры</button>' : "") + '</td></tr>';
+        const sub = games.length
+          ? '<tr class="ev-games-row" data-games-row="' + num + '" hidden><td colspan="8">' +
+            '<div class="table-scroll"><table class="ev-sub"><thead><tr>' +
+            '<th>Игра</th><th>Место</th><th style="text-align:right">Очки</th>' +
+            '<th style="text-align:right">Убийства</th><th style="text-align:right">Смерти</th>' +
+            '<th style="text-align:right">K/D</th></tr></thead><tbody>' +
+            games.map(g => '<tr><td>' + esc(gameName(g.id)) + '</td>' +
+              '<td class="place">' + g.place + '</td>' +
+              '<td class="num">' + g.score + '</td>' +
+              '<td class="num">' + g.kills + '</td>' +
+              '<td class="num">' + g.deaths + '</td>' +
+              '<td class="num">' + kdStr(g.kills, g.deaths) + '</td></tr>').join("") +
+            '</tbody></table></div></td></tr>'
+          : "";
+        return row + sub;
+      }).join("") + '</tbody></table>';
+    renderPager($("pPager"), eventPage, pages, "events");
+  }
 
   function renderTop() {
     const all = bySort();
@@ -169,6 +286,10 @@
   function showProfile(nick) {
     const p = PLAYERS.find(x => x.nick === nick);
     if (!p) return;
+    if (profileNick !== nick) {
+      profileNick = nick;
+      eventPage = 0;
+    }
     const rate = p.games ? Math.round(p.wins / p.games * 100) : 0;
     $("pAv").textContent = p.nick[0].toUpperCase();
     $("pAv").insertAdjacentHTML("afterbegin",
@@ -181,26 +302,7 @@
       ["Игр", p.games], ["Побед", p.wins], ["Винрейт", rate + "%"],
       ["K/D", kdOf(p)], ["Уровень игры", levelOf(p)], ["Место в топе", "#" + rankOf(p.nick)]
     ].map(s => '<div class="p-stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join("");
-    $("pEvents").innerHTML = (p.events || []).length
-      ? '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th style="text-align:right">Очки</th><th style="text-align:right">ELO</th></tr></thead><tbody>' +
-        p.events.map((e, i) => {
-          // № = количество сыгранных игроком ивентов; ссылка — на страницу
-          // ивента: точная по id (новые записи), по «название|дата» — старые
-          const h = e.id
-            ? "events.html#event/" + encodeURIComponent(e.id)
-            : (e.n && e.date
-                ? "events.html#event/" + encodeURIComponent(e.n + "|" + e.date) : "");
-          const label = "Ивент #" + (i + 1);
-          return '<tr' + (h ? ' data-href="' + h + '"' : "") + '>' +
-            '<td>' + (h ? '<a href="' + h + '"><b>' + label + '</b></a>'
-                        : '<b>' + label + '</b>') + '</td>' +
-            '<td>' + fmtDate(e.date) + '</td><td>' + e.p +
-            '</td><td class="num">' + e.s + '</td><td class="num">+' + e.d + '</td></tr>';
-        // новые ивенты сверху; «Ивент №» остаётся хронологическим (i — порядок
-        // из players.json, там записи идут от старых к новым)
-        }).reverse().join("") +
-        '</tbody></table>'
-      : '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
+    renderProfileEvents(p);
     $("topWrap").hidden = true;
     $("profile").hidden = false;
     $("profile").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -217,11 +319,30 @@
     if (row) location.hash = "player/" + encodeURIComponent(row.dataset.nick);
   });
   $("backBtn").addEventListener("click", () => { location.hash = "players"; });
-  // клик по строке чемпионата (не только по названию) → страница этого ивента
+  // клик по строке чемпионата (не только по названию) → страница этого ивента;
+  // кнопка «Игры» раскрывает разбивку по играм, не уводя со страницы
   $("pEvents").addEventListener("click", e => {
+    const toggle = e.target.closest(".ev-toggle");
+    if (toggle) {
+      e.preventDefault();
+      e.stopPropagation();
+      const row = $("pEvents").querySelector('tr[data-games-row="' + toggle.dataset.games + '"]');
+      if (row) {
+        row.hidden = !row.hidden;
+        toggle.textContent = row.hidden ? "Игры" : "Скрыть";
+      }
+      return;
+    }
     if (e.target.closest("a")) return;
     const row = e.target.closest("tr[data-href]");
     if (row) location.href = row.dataset.href;
+  });
+  $("pPager").addEventListener("click", e => {
+    const btn = e.target.closest("[data-events-page]");
+    if (!btn || btn.disabled) return;
+    eventPage = Math.max(0, +btn.dataset.eventsPage);
+    const p = PLAYERS.find(x => x.nick === profileNick);
+    if (p) renderProfileEvents(p);
   });
   $("search").addEventListener("input", renderTop);
   document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
@@ -237,8 +358,19 @@
     else hideProfile();
   });
 
-  // ===== Загрузка статистики с сервера (players.json) =====
+  // ===== Загрузка статистики с сервера (players.json + события для разбивки по играм) =====
+  async function loadEvents() {
+    try {
+      const resp = await fetch("events.json", { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      EVENTS_FULL = Array.isArray(data.events) ? data.events : [];
+    } catch (e) {
+      EVENTS_FULL = [];
+    }
+  }
   async function loadData() {
+    await loadEvents();
     try {
       const resp = await fetch("players.json", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);

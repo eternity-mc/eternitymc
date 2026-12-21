@@ -22,8 +22,8 @@
                      linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
     background-size:56px 56px;
     color:var(--txt);
-    font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-    font-size:15px;line-height:1.6;
+    font-family:"Pixelify Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+    font-size:16px;line-height:1.55;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
@@ -442,3 +442,58 @@
     .lb-cap{padding:0 24px}
     .top-row{grid-template-columns:40px 1fr auto;padding:13px 16px}
   }
+
+  /* ===== ШРИФТЫ: PIXELIFY SANS (ТЕКСТ) + PRESS START 2P (ЗАГОЛОВКИ) ===== */
+  .logo,h2.sec-title,.p-nick,.ev-name,.ev-date,.p-elo b,.p-stat b,.stat b,
+  .top-row .elo,.top-row .place,.place,.ev-go,.game-body h3,.box h4,.cta h2,
+  .event-title,.fact b,.p-av,.box .num,.media .ghost,.mult-bar{
+    font-family:"Press Start 2P",ui-monospace,monospace;
+    font-style:normal;font-weight:400;letter-spacing:0;
+  }
+  .logo{font-size:14px}
+  h2.sec-title{font-size:clamp(16px,2.7vw,26px);line-height:1.4;letter-spacing:0}
+  .p-nick{font-size:16px;line-height:1.4}
+  .ev-name{font-size:12px;line-height:1.4}
+  .ev-date{font-size:11px;line-height:1.4}
+  .ev-date span{font-family:"Pixelify Sans",system-ui,sans-serif;letter-spacing:.14em}
+  .p-elo b{font-size:18px}
+  .p-stat b{font-size:14px}
+  .stat b{font-size:22px}
+  .top-row .elo{font-size:13px}
+  .top-row .elo small{font-family:"Pixelify Sans",system-ui,sans-serif}
+  .place{font-size:11px}
+  .ev-go{font-size:8.5px;letter-spacing:.05em}
+  .game-body h3{font-size:16px;line-height:1.4}
+  .box h4{font-size:12px;line-height:1.4}
+  .event-title{font-size:12px}
+  .fact b{font-size:12px}
+  .p-av{font-size:16px}
+  .box .num{font-size:22px}
+  .media .ghost{font-size:clamp(26px,5.2vw,64px);line-height:1.2}
+  .cta h2{font-size:clamp(18px,3.6vw,34px);line-height:1.35}
+  .mult-bar{font-size:11px}
+
+  /* ===== СТАРАНИЦЫ, РАЗБИВКА ПО ИГРАМ, УРОВЕНЬ ===== */
+  .pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .pager .pill{padding:8px 14px;font-size:10px}
+  .pager .pill:disabled{opacity:.35;cursor:default;pointer-events:none}
+  .pager .page-info{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .ev-games-block{margin-top:26px}
+  .game-tabs{margin-top:12px}
+  .ev-game-note{color:var(--muted);font-size:13px;margin-top:10px}
+  .table-scroll{overflow-x:auto}
+  .ev-games-row td{padding:0 0 6px;background:#1e1e24}
+  .ev-games-row:hover td{background:#1e1e24}
+  .ev-sub{margin:8px 12px 12px;border:1px solid var(--line);background:var(--panel-2);width:calc(100% - 24px)}
+  .ev-sub th{padding:9px 12px;font-size:9px}
+  .ev-sub td{padding:9px 12px;font-size:12.5px}
+  .ev-toggle{
+    font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 9px;border:1px solid var(--line);background:#16161b;color:var(--gold-1);
+    cursor:pointer;border-radius:3px;
+  }
+  .ev-toggle:hover{border-color:var(--gold)}
+  .lvl{font-family:"Press Start 2P",ui-monospace,monospace;font-size:10px;color:var(--gold-1);white-space:nowrap}
+  .lvl-A{color:#f6d365}.lvl-B{color:#a8e06a}.lvl-C{color:#b9b9c2}
+  .lvl-D{color:#9a9aa3}.lvl-F{color:#ff6b6b}
+  .ev-detail .ev-sub{margin:10px 0 0;width:100%}
