@@ -68,6 +68,46 @@
   </div>
 </section>
 
+<!-- ================= ИГРЫ ================= -->
+<section id="games">
+  <div class="wrap">
+    <div class="label">Игровая программа</div>
+    <h2 class="sec-title">Пять режимов. Разные пути к победе.</h2>
+    <p class="sec-sub">Игры чемпионата проверяют движение, выживание и PvP. Результаты складываются в общий зачёт.</p>
+    <div class="games-grid">
+      <article class="game-card game-card-featured">
+        <span class="game-index">01</span>
+        <h3>Beeptest</h3>
+        <p>Преодолевай меняющиеся паркур-маршруты и успевай пересечь полосу до конца раунда.</p>
+      </article>
+      <article class="game-card">
+        <span class="game-index">02</span>
+        <h3>Spleef</h3>
+        <p>Ломай блоки под соперниками, избегай падения и набирай очки в серии раундов.</p>
+      </article>
+      <article class="game-card">
+        <span class="game-index">03</span>
+        <h3>KickDown</h3>
+        <p>Сражайся на арене и старайся выбить соперников за её пределы.</p>
+      </article>
+      <article class="game-card">
+        <span class="game-index">04</span>
+        <h3>PvpChaos</h3>
+        <p>Командный бой с настраиваемыми наборами экипировки и аренами.</p>
+      </article>
+      <article class="game-card">
+        <span class="game-index">05</span>
+        <h3>FastHG</h3>
+        <p>Быстрый режим Hunger Games: собирай ресурсы и переживи соперников.</p>
+      </article>
+    </div>
+    <div class="games-foot">
+      <span>Финал чемпионата — отдельное испытание для лидирующих команд.</span>
+      <a href="events.html">Смотреть результаты ивентов <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
 <!-- ================= ГАЛЕРЕЯ ================= -->
 <section id="gallery">
   <div class="wrap">
@@ -172,13 +212,9 @@
   });
 
   // ===== Топ-5 игроков =====
-  // Основной источник — players.json с сервера; если его нет, показываем пример.
-  const DEMO = [
-    {nick:"Krypton", elo:1312}, {nick:"MiraByte", elo:1289}, {nick:"Grimm", elo:1251},
-    {nick:"Frostq", elo:1224}, {nick:"Nyx", elo:1198}
-  ];
+  // Показываем только данные из players.json, чтобы демо не выглядело статистикой сервера.
   async function loadTop() {
-    let list = DEMO, live = false;
+    let list = [], live = false;
     try {
       const resp = await fetch("players.json", { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -189,7 +225,7 @@
         document.getElementById("topNote").innerHTML = "Данные с сервера · обновлено: <b>" + data.updated + "</b>";
       }
     } catch (e) { /* players.json ещё не выгружен */ }
-    if (!live) document.getElementById("topNote").textContent = "Пример данных: players.json с сервера ещё не выгружался.";
+    if (!live) document.getElementById("topNote").textContent = "Статистика появится после публикации данных чемпионата.";
     document.getElementById("topList").innerHTML = list.map((p, i) =>
       '<div class="top-row">' +
         '<span class="place">' + (i + 1) + '</span>' +
@@ -239,3 +275,4 @@
 </script>
 </body>
 </html>
+
