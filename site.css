@@ -738,12 +738,16 @@
   .event-back{margin-top:34px}
   .profile .p-top{padding:6px 0 24px}
   .profile .p-elo{min-width:120px}
-  .profile .p-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-  .profile .p-stat{display:flex;align-items:center;gap:11px;min-height:79px;padding:12px;background:#0d0f11}
-  .profile .stat-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;margin:0;border:1px solid #393426;background:#171713;color:#dec259;font-size:16px}
+  .profile .p-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+  .profile .p-stat{display:flex;align-items:center;gap:13px;min-height:92px;padding:14px;background:#0d0f11}
+  .profile .stat-icon{display:grid;place-items:center;width:44px;height:44px;flex:none;margin:0;border:1px solid #393426;background:#171713;color:#dec259;font-size:21px}
   .profile .p-stat>div{min-width:0}
   .profile .p-stat b{font-size:20px;white-space:nowrap}
   .profile .p-stat>div>span{margin-top:4px;font-size:8px;letter-spacing:.07em}
+  .profile-event-card[role="link"]{cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+  .profile-event-card[role="link"]:hover,.profile-event-card[role="link"]:focus-visible{border-color:#71602e;background:#151719;transform:translateY(-1px);outline:none}
+  .profile-event-card[role="link"]:focus-visible{box-shadow:0 0 0 2px rgba(238,211,91,.38)}
+  .profile-event-card .ev-toggle{position:relative;z-index:1}
   .profile .event-section-heading{margin-bottom:14px}
   .profile-event-list{gap:7px}
   .profile-event-card{display:grid;grid-template-columns:50px minmax(130px,1fr) repeat(3,70px) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid #26292d;background:#0e1012}
@@ -824,7 +828,7 @@
     .profile .p-elo b{font-size:34px}
     .profile .p-stats{gap:6px}
     .profile .p-stat{min-height:64px;gap:7px;padding:8px}
-    .profile .stat-icon{width:26px;height:26px;font-size:12px}
+    .profile .stat-icon{width:36px;height:36px;font-size:18px}
     .profile .p-stat b{font-size:16px}
     .profile .p-stat>div>span{font-size:7px}
     .profile-event-card{grid-template-columns:34px minmax(82px,1fr) 48px 48px;gap:6px;padding:8px}
