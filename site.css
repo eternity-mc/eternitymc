@@ -840,3 +840,50 @@
     .profile-game-line{gap:9px;font-size:9px}
   }
 
+  /* ===== PLAYER LEADERBOARD: LIVE TOURNEY PANEL ===== */
+  #players .sec-sub{max-width:720px}
+  #players .tools{margin-top:24px}
+  #players .filters .pill{min-width:76px}
+  .players-spotlight{margin-top:32px;padding:20px 22px;border:1px solid #49422f;background:linear-gradient(112deg,rgba(233,202,82,.105),transparent 47%),#111315}
+  .spotlight-kicker{display:flex;align-items:center;gap:9px;padding-bottom:13px;border-bottom:1px solid rgba(224,198,92,.14);font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c9bd8b}
+  .spotlight-star{font-size:17px;color:#f2d86c}
+  .spotlight-kicker>b{margin-left:auto;color:#8f896f;font:11px ui-monospace,Consolas,monospace;letter-spacing:.1em}
+  .spotlight-player{display:grid;grid-template-columns:58px minmax(150px,1fr) repeat(3,minmax(78px,110px));align-items:center;gap:16px;padding-top:17px;color:var(--txt)}
+  .spotlight-avatar .av{display:block;width:58px;height:58px;margin:0;border:1px solid #554b2c;border-radius:4px;image-rendering:pixelated}
+  .spotlight-name{display:grid;gap:3px;min-width:0}
+  .spotlight-name small{font-size:8px;letter-spacing:.15em;color:#a49a76}
+  .spotlight-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;letter-spacing:-.02em}
+  .spotlight-name>span{font-size:10px;color:#aaa79b}
+  .spotlight-name i{font-style:normal;color:var(--gold-1)}
+  .spotlight-stat{display:grid;gap:2px;justify-items:end}
+  .spotlight-stat small{font-size:8px;letter-spacing:.13em;color:#979489}
+  .spotlight-stat strong{font-size:24px;line-height:1.15;color:#f3dc76;font-variant-numeric:tabular-nums}
+  #players .lb-row{grid-template-columns:58px minmax(160px,1fr) 82px 76px 94px 92px}
+  #players .lb-row.head{grid-template-columns:58px minmax(160px,1fr) 82px 76px 94px 92px}
+  #players .wins-cell{color:#e4cd71;font-weight:800;font-variant-numeric:tabular-nums}
+  #players .lb-row:not(.head) .nick{font-size:13px}
+  #players .lb-row:not(.head) .place{font-size:16px}
+  #players .lb{margin-top:13px}
+  @media(max-width:760px){
+    .players-spotlight{margin-top:24px;padding:15px}
+    .spotlight-player{grid-template-columns:48px minmax(100px,1fr) repeat(3,minmax(48px,70px));gap:9px}
+    .spotlight-avatar .av{width:48px;height:48px}
+    .spotlight-name strong{font-size:15px}
+    .spotlight-stat strong{font-size:18px}
+    #players .lb-row,#players .lb-row.head{grid-template-columns:34px minmax(90px,1fr) 48px 48px 42px 58px;gap:6px;padding:11px 9px}
+    #players .lb-row.head{font-size:7px;letter-spacing:.035em}
+    #players .lb-row:not(.head) .nick{font-size:11px}
+  }
+  @media(max-width:520px){
+    .spotlight-player{grid-template-columns:42px minmax(86px,1fr) repeat(3,minmax(42px,54px));gap:7px}
+    .spotlight-avatar .av{width:42px;height:42px}
+    .spotlight-name small{font-size:7px}
+    .spotlight-name strong{font-size:12px}
+    .spotlight-name>span{font-size:8px}
+    .spotlight-stat small{font-size:6px;letter-spacing:.05em}
+    .spotlight-stat strong{font-size:14px}
+    #players .lb-row,#players .lb-row.head{grid-template-columns:28px minmax(82px,1fr) 43px 43px 48px;gap:5px;padding:10px 7px}
+    #players .lb-row>span:nth-child(5),#players .lb-row.head>span:nth-child(5){display:none}
+    #players .lb-row.head{font-size:7px}
+  }
+
