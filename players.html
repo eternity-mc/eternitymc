@@ -33,21 +33,22 @@
   <div class="wrap">
     <div class="label">Статистика</div>
     <h2 class="sec-title">Рейтинг игроков.</h2>
-    <p class="sec-sub">Сравнивай результаты по ELO, очкам или победам. Открой игрока, чтобы увидеть его статистику и выступления в чемпионатах.</p>
+    <p class="sec-sub">Сравнивай рейтинг, победы и K/D. Открой профиль, чтобы посмотреть полную историю выступлений.</p>
 
     <div id="topWrap">
+      <div class="players-spotlight" id="playersSpotlight" hidden></div>
       <div class="tools">
         <input class="search" id="search" type="text" placeholder="Поиск игрока…" autocomplete="off">
         <div class="filters" style="margin-top:0">
           <button class="pill on" data-sort="elo">ELO</button>
-          <button class="pill" data-sort="score">Очки</button>
           <button class="pill" data-sort="wins">Победы</button>
+          <button class="pill" data-sort="kd">K/D</button>
         </div>
       </div>
 
       <div class="lb">
         <div class="lb-row head">
-          <span>#</span><span>Игрок</span><span class="num">K/D</span><span class="num">Уровень</span><span class="num">ELO</span>
+          <span>#</span><span>Игрок</span><span class="num">Победы</span><span class="num">K/D</span><span class="num">Уровень</span><span class="num">ELO</span>
         </div>
         <div id="playersBody"></div>
       </div>
@@ -128,7 +129,12 @@
     return String(id || "—");
   };
 
-  const bySort = () => PLAYERS.slice().sort((a, b) => b[sortKey] - a[sortKey]);
+  const kdValue = p => p.deaths ? (p.kills || 0) / p.deaths : (p.kills || 0);
+  const bySort = () => PLAYERS.slice().sort((a, b) => {
+    const av = sortKey === "kd" ? kdValue(a) : Number(a[sortKey] || 0);
+    const bv = sortKey === "kd" ? kdValue(b) : Number(b[sortKey] || 0);
+    return bv - av || Number(b.elo || 0) - Number(a.elo || 0);
+  });
   const rankOf = nick => bySort().findIndex(p => p.nick === nick) + 1;
   const fmtDate = iso => iso ? iso.split("-").reverse().join(".") : "—";
   const kdStr = (k, d) => k == null ? "—" : (d ? (k / d).toFixed(2) : String(k));
@@ -248,10 +254,26 @@
       '<div class="lb-row click" data-nick="' + p.nick + '">' +
         '<span class="place">' + (all.indexOf(p) + 1) + '</span>' +
         '<span class="nick">' + av(p.nick) + p.nick + '</span>' +
+        '<span class="num wins-cell">' + (p.wins || 0) + '</span>' +
         '<span class="num">' + kdOf(p) + '</span>' +
         '<span class="num">' + levelOf(p) + '</span>' +
         '<span class="num">' + Math.round(p.elo) + '</span>' +
       '</div>').join("");
+  }
+
+  function renderSpotlight() {
+    const box = $("playersSpotlight");
+    if (!PLAYERS.length) { box.hidden = true; box.innerHTML = ""; return; }
+    const leader = PLAYERS.slice().sort((a, b) => Number(b.elo || 0) - Number(a.elo || 0))[0];
+    box.hidden = false;
+    box.innerHTML = '<div class="spotlight-kicker"><span class="spotlight-star" aria-hidden="true">♛</span><span>Лидер рейтинга</span><b>№ 01</b></div>' +
+      '<a class="spotlight-player" href="#player/' + encodeURIComponent(leader.nick) + '">' +
+        '<span class="spotlight-avatar">' + av(leader.nick) + '</span>' +
+        '<span class="spotlight-name"><small>ТЕКУЩИЙ ЛИДЕР</small><strong>' + esc(leader.nick) + '</strong><span>Открыть профиль <i aria-hidden="true">↗</i></span></span>' +
+        '<span class="spotlight-stat"><small>ELO</small><strong>' + Math.round(leader.elo || 0) + '</strong></span>' +
+        '<span class="spotlight-stat"><small>ПОБЕДЫ</small><strong>' + (leader.wins || 0) + '</strong></span>' +
+        '<span class="spotlight-stat"><small>K/D</small><strong>' + kdOf(leader) + '</strong></span>' +
+      '</a>';
   }
 
   function showProfile(nick) {
@@ -363,6 +385,7 @@
     } catch (e) {
       $("dataNote").textContent = "Не удалось загрузить опубликованный файл статистики.";
     }
+    renderSpotlight();
     renderTop();
     if (/^#player\//.test(location.hash)) showProfile(decodeURIComponent(location.hash.slice(8)));
   }
