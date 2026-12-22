@@ -213,7 +213,7 @@
         const stats = eventStatsFor(p, e);
         const lvl = e.p > 0 ? levelFromPlace(e.p) : "—";
         const games = gamesFor(p, e);
-        const row = '<article class="profile-event-card">' +
+        const row = '<article class="profile-event-card"' + (h ? ' data-event-href="' + h + '" tabindex="0" role="link" aria-label="Открыть чемпионат ' + num + '"' : '') + '>' +
           '<div class="profile-event-place"><strong>' + (e.p > 0 ? '#' + e.p : '—') + '</strong><span>МЕСТО</span></div>' +
           '<div class="profile-event-info">' +
             (h ? '<a class="profile-event-name" href="' + h + '">Чемпионат #' + num + ' <span aria-hidden="true">↗</span></a>'
@@ -270,9 +270,9 @@
     $("pTeam").style.color = p.color || "#8b8b93";
     $("pElo").textContent = Math.round(p.elo);
     $("pStats").innerHTML = [
-      ["#", "Место", "#" + rankOf(p.nick)], ["◷", "Матчи", p.games], ["◇", "Ивенты", (p.events || []).length],
-      ["♛", "Победы", p.wins], ["%", "Винрейт", rate + "%"], ["✦", "Очки всего", p.score],
-      ["⚔", "Убийства", p.kills], ["×", "Смерти", p.deaths], ["↗", "K/D", kdOf(p)], ["★", "Лучший ELO", p.best]
+      ["#", "Место", "#" + rankOf(p.nick)], ["◇", "Ивенты", (p.events || []).length],
+      ["♛", "Победы", p.wins], ["%", "Винрейт", rate + "%"], ["⚔", "Убийства", p.kills],
+      ["×", "Смерти", p.deaths], ["↗", "K/D", kdOf(p)], ["★", "Рекорд очков", p.best]
     ].map(s => '<div class="p-stat"><span class="stat-icon" aria-hidden="true">' + s[0] + '</span><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></div>').join("");
     renderProfileEvents(p);
     $("topWrap").hidden = true;
@@ -306,8 +306,15 @@
       return;
     }
     if (e.target.closest("a")) return;
-    const row = e.target.closest("tr[data-href]");
-    if (row) location.href = row.dataset.href;
+    const card = e.target.closest(".profile-event-card[data-event-href]");
+    if (card) location.href = card.dataset.eventHref;
+  });
+  $("pEvents").addEventListener("keydown", e => {
+    const card = e.target.closest(".profile-event-card[data-event-href]");
+    if (card && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      location.href = card.dataset.eventHref;
+    }
   });
   $("pPager").addEventListener("click", e => {
     const btn = e.target.closest("[data-events-page]");
