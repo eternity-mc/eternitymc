@@ -32,8 +32,8 @@
 <section id="events" style="border-bottom:none">
   <div class="wrap">
     <div class="label">Архив</div>
-    <h2 class="sec-title">Чемпионаты</h2>
-    <p class="sec-sub">Все сыгранные ивенты: участники, итоговые таблицы, ELO и топ команд.</p>
+    <h2 class="sec-title">История чемпионатов.</h2>
+    <p class="sec-sub">Итоги каждого ивента: места игроков и команд, очки, ELO и результаты отдельных игр, если они сохранены.</p>
 
     <div id="evList">
       <div class="ev-list" id="evCards"></div>
@@ -43,40 +43,38 @@
 
     <!-- Итоги одного чемпионата -->
     <div class="ev-detail" id="evDetail" hidden>
-      <div class="ev-d-top">
+      <div class="event-heading">
         <div>
-          <div class="label" id="evDDate"></div>
-          <div class="p-nick" id="evDName"></div>
-          <div class="ev-meta" id="evDMeta"></div>
+          <div class="label event-date" id="evDDate"></div>
+          <h2 class="event-title" id="evDName"></h2>
+          <p class="event-caption" id="evDMeta"></p>
         </div>
-        <div class="p-elo"><b id="evDParts"></b><span id="evDPartsLbl">участников</span></div>
+        <div class="event-winner"><span class="event-winner-icon" aria-hidden="true">♛</span><span class="event-winner-label">Победитель</span><strong id="evDWinner">—</strong></div>
       </div>
 
-      <div id="evDTeams" hidden>
-        <div class="label" style="margin-top:26px">Топ команд</div>
-        <table style="margin-top:10px">
-          <thead><tr><th style="width:50px">#</th><th style="width:170px">Команда</th><th>Состав</th><th style="text-align:right;width:90px">Очки</th></tr></thead>
-          <tbody id="evDTeamsBody"></tbody>
-        </table>
+      <div class="event-summary" aria-label="Сводка ивента">
+        <div class="event-summary-item"><span class="summary-icon" aria-hidden="true">♙</span><div><strong id="evDParts">—</strong><small id="evDPartsLbl">участников</small></div></div>
+        <div class="event-summary-item"><span class="summary-icon" aria-hidden="true">◷</span><div><strong id="evDGamesCount">—</strong><small>игр сыграно</small></div></div>
+        <div class="event-summary-item"><span class="summary-icon" aria-hidden="true">♟</span><div><strong id="evDTeamsCount">—</strong><small>команд</small></div></div>
       </div>
 
-      <div style="margin-top:26px">
-        <div class="label">Итоговая таблица</div>
-        <div class="table-scroll"><table style="margin-top:10px">
-          <thead id="evDHead"></thead>
-          <tbody id="evDPlayers"></tbody>
-        </table></div>
+      <div class="event-section">
+        <div class="event-section-heading"><div><div class="label">Финальный результат</div><h3>Игроки</h3></div><span class="section-hint">нажми на карточку, чтобы открыть профиль</span></div>
+        <div class="event-player-list" id="evDPlayers"></div>
       </div>
 
-      <div class="ev-games-block" id="evDGames" hidden>
-        <div class="label">Статистика по играм</div>
+      <div class="event-section" id="evDTeams" hidden>
+        <div class="event-section-heading"><div><div class="label">Командный зачёт</div><h3>Составы и очки</h3></div></div>
+        <div class="event-team-list" id="evDTeamsBody"></div>
+      </div>
+
+      <div class="event-section ev-games-block" id="evDGames" hidden>
+        <div class="event-section-heading"><div><div class="label">Разбивка по раундам</div><h3>Результаты игр</h3></div></div>
         <div class="filters game-tabs" id="evDGameTabs"></div>
         <div id="evDGameWrap"></div>
       </div>
 
-      <div style="margin-top:22px">
-        <button class="btn btn-ghost" id="evBack">← Ко всем чемпионатам</button>
-      </div>
+      <button class="btn btn-ghost event-back" id="evBack">← Ко всем чемпионатам</button>
     </div>
   </div>
 </section>
@@ -211,26 +209,21 @@
     const players = ev.players || [];
     const byNick = {};
     players.forEach(p => { byNick[p.nick] = p; });
-    const hasTeam = rows.some(p => byNick[p.nick] && byNick[p.nick].team) || players.some(p => p.team);
     $("evDGameWrap").innerHTML =
-      '<div class="table-scroll"><table class="ev-sub" style="margin-top:10px;width:100%"><thead><tr>' +
-      '<th>#</th><th>Игрок</th>' + (hasTeam ? '<th>Команда</th>' : '') +
-      '<th style="text-align:right">Очки</th><th style="text-align:right">Убийства</th>' +
-      '<th style="text-align:right">Смерти</th><th style="text-align:right">K/D</th></tr></thead><tbody>' +
-      rows.map(p => {
+      '<div class="game-result-list">' + rows.map(p => {
         const href = "players.html#player/" + encodeURIComponent(p.nick);
         const full = byNick[p.nick];
         const team = full && full.team
-          ? '<b style="color:' + esc(full.color || "#E9C400") + '">' + esc(full.team) + '</b>' : '—';
-        return '<tr data-href="' + href + '">' +
-          '<td class="place">' + (p.place || '—') + '</td>' +
-          '<td class="nick"><a href="' + href + '">' + av(p.nick) + esc(p.nick) + '</a></td>' +
-          (hasTeam ? '<td>' + team + '</td>' : '') +
-          '<td class="num">' + (p.score || 0) + '</td>' +
-          '<td class="num">' + (p.kills || 0) + '</td>' +
-          '<td class="num">' + (p.deaths || 0) + '</td>' +
-          '<td class="num">' + kd(p) + '</td></tr>';
-      }).join("") + '</tbody></table></div>';
+          ? '<span style="color:' + esc(full.color || "#E9C400") + '">' + esc(full.team) + '</span>' : '';
+        return '<a class="game-result-row" href="' + href + '">' +
+          '<span class="mini-place">' + (p.place || '—') + '</span>' +
+          '<span class="game-result-person">' + av(p.nick) + '<span><b>' + esc(p.nick) + '</b>' +
+          (team ? '<small>' + team + '</small>' : '') + '</span></span>' +
+          '<span class="game-result-points"><b>' + (p.score || 0) + '</b><small>ОЧКОВ</small></span>' +
+          '<span class="game-result-stat"><b>' + (p.kills || 0) + '</b><small>УБИЙСТВА</small></span>' +
+          '<span class="game-result-stat"><b>' + (p.deaths || 0) + '</b><small>СМЕРТИ</small></span>' +
+          '<span class="game-result-stat"><b>' + kd(p) + '</b><small>K/D</small></span></a>';
+      }).join("") + '</div>';
   }
 
   function showEvent(key) {
@@ -242,16 +235,21 @@
     $("evDDate").textContent = fmtDate(ev.date) + (ev.time ? " · " + ev.time + " по МСК" : "");
     $("evDName").textContent = ev.name;
     $("evDMeta").textContent = [
-      ev.games ? "Игр сыграно: " + ev.games + (ev.planned ? "/" + ev.planned : "") : null,
-      ev.winner ? "Победитель: " + strip(ev.winner.team || ev.winner.nick) : null
-    ].filter(Boolean).join(" · ") ||
+      ev.time ? ev.time + " по МСК" : null,
+      ev.games ? "Сыграно " + ev.games + (ev.planned ? " из " + ev.planned + " игр" : " игр") : null
+    ].filter(Boolean).join("  ·  ") ||
       "Историческая запись: команды и K/D тогда не сохранялись.";
     $("evDParts").textContent = ev.participants || players.length;
     $("evDPartsLbl").textContent = plural(ev.participants || players.length,
       "участник", "участника", "участников");
+    $("evDGamesCount").textContent = ev.games || (ev.gameResults || []).length || "—";
+    $("evDTeamsCount").textContent = (ev.teams || []).length || "—";
+    const winnerName = ev.winner ? strip(ev.winner.team || ev.winner.nick) : "Не указан";
+    $("evDWinner").textContent = winnerName;
+    $("evDWinner").style.color = ev.winner && ev.winner.color ? ev.winner.color : "";
 
     const teams = ev.teams || [];
-    $("evDTeams").hidden = !teams.length;
+    $("evDTeams").hidden = !teams.length || (teams.length === 1 && players.length <= 1);
     // Состав — участники ивента с названием команды (название сравнивается
     // без §-кодов цвета); голова перед ником, ник ведёт на профиль игрока
     $("evDTeamsBody").innerHTML = teams.map((t, i) => {
@@ -261,30 +259,27 @@
             '<a href="players.html#player/' + encodeURIComponent(p.nick) + '">' +
             av(p.nick) + esc(p.nick) + '</a>').join(", ")
         : '<span style="color:#83838d">—</span>';
-      return '<tr><td class="place">' + (i + 1) + '</td>' +
-        '<td><b style="color:' + esc(t.color || "#E9C400") + '">' + esc(t.name) + '</b></td>' +
-        '<td class="ev-roster">' + roster + '</td>' +
-        '<td class="num">' + t.points + '</td></tr>';
+      return '<article class="event-team-card">' +
+        '<span class="mini-place">' + (i + 1) + '</span>' +
+        '<div class="event-team-main"><b style="color:' + esc(t.color || "#E9C400") + '">' + esc(t.name) + '</b>' +
+        '<div class="ev-roster">' + roster + '</div></div>' +
+        '<div class="event-team-points"><strong>' + t.points + '</strong><small>ОЧКОВ</small></div></article>';
     }).join("");
 
-    const hasTeam = players.some(p => p.team);
-    $("evDHead").innerHTML = hasTeam
-      ? '<tr><th>#</th><th>Игрок</th><th>Команда</th><th>Уровень</th><th style="text-align:right">Очки</th>' +
-        '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>'
-      : '<tr><th>#</th><th>Игрок</th><th>Уровень</th><th style="text-align:right">Очки</th>' +
-        '<th style="text-align:right">K/D</th><th style="text-align:right">ELO ±</th></tr>';
     $("evDPlayers").innerHTML = players.map(p => {
       const href = "players.html#player/" + encodeURIComponent(p.nick);
       const lvl = p.place > 0 ? levelFromPlace(p.place) : "—";
-      return '<tr data-href="' + href + '">' +
-        '<td class="place">' + p.place + '</td>' +
-        '<td class="nick"><a href="' + href + '">' + av(p.nick) + esc(p.nick) + '</a></td>' +
-        (hasTeam ? '<td>' + (p.team
-          ? '<b style="color:' + esc(p.color || "#E9C400") + '">' + esc(p.team) + '</b>' : '—') + '</td>' : '') +
-        '<td><span class="lvl lvl-' + lvl + '">' + lvl + '</span></td>' +
-        '<td class="num">' + p.score + '</td>' +
-        '<td class="num">' + kd(p) + '</td>' +
-        '<td class="num">' + deltaStr(p.delta) + '</td></tr>';
+      return '<a class="event-player-card' + (p.place === 1 ? ' is-winner' : '') + '" href="' + href + '">' +
+        '<span class="player-place">' + (p.place === 1 ? '♛' : String(p.place).padStart(2, '0')) + '</span>' +
+        '<span class="event-player-avatar">' + av(p.nick) + '</span>' +
+        '<span class="event-player-main"><strong>' + esc(p.nick) + '</strong>' +
+        '<span class="event-player-tags">' +
+          (p.team ? '<b style="color:' + esc(p.color || "#E9C400") + '">' + esc(p.team) + '</b>' : '') +
+          '<i class="lvl lvl-' + lvl + '">Уровень ' + lvl + '</i></span></span>' +
+        '<span class="event-player-score"><strong>' + p.score + '</strong><small>ОЧКОВ</small></span>' +
+        '<span class="event-player-detail"><b>' + kd(p) + '</b><small>K/D</small></span>' +
+        '<span class="event-player-detail ' + (p.delta > 0 ? 'is-positive' : p.delta < 0 ? 'is-negative' : '') + '"><b>' + deltaStr(p.delta) + '</b><small>ELO</small></span>' +
+        '<span class="event-player-arrow" aria-hidden="true">↗</span></a>';
     }).join("");
     renderEventGames(ev);
 
@@ -421,3 +416,4 @@
 </script>
 </body>
 </html>
+
