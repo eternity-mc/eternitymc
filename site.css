@@ -318,7 +318,7 @@
     color:var(--gold-1);text-shadow:0 2px 12px #000;margin-bottom:26px;
   }
   .outline-title{
-    font-family:"Press Start 2P",ui-monospace,monospace;font-style:normal;font-weight:400;
+    font-family:inherit;font-style:normal;font-weight:900;
     font-size:clamp(26px,7.4vw,92px);line-height:1.15;letter-spacing:.02em;
     color:transparent;-webkit-text-stroke:2px var(--gold-1);
     filter:drop-shadow(0 6px 26px rgba(0,0,0,.85));
@@ -363,7 +363,7 @@
   .lbox.on{display:flex}
   .lbox img{max-width:min(1080px,92vw);max-height:74vh;object-fit:contain;border:1px solid #2c2c34}
   .lb-cap{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:13px;color:#c9c9d1;padding:0 70px}
-  .lb-count{display:block;margin-top:8px;font-family:"Press Start 2P",ui-monospace,monospace;font-size:10px;color:var(--gold-1)}
+  .lb-count{display:block;margin-top:8px;font-family:inherit;font-size:13px;color:var(--gold-1)}
   .lb-close,.lb-nav{
     position:absolute;background:none;border:1px solid #333;color:#fff;cursor:pointer;
     transition:.15s;line-height:1;font-family:inherit;
@@ -443,37 +443,7 @@
     .top-row{grid-template-columns:40px 1fr auto;padding:13px 16px}
   }
 
-  /* ===== ШРИФТЫ: GOLOS TEXT (ТЕКСТ) + PRESS START 2P (ЗАГОЛОВКИ) ===== */
-  .logo,h2.sec-title,.p-nick,.ev-name,.ev-date,.p-elo b,.p-stat b,.stat b,
-  .top-row .elo,.top-row .place,.place,.ev-go,.game-body h3,.box h4,.cta h2,
-  .event-title,.fact b,.p-av,.box .num,.media .ghost,.mult-bar{
-    font-family:"Press Start 2P",ui-monospace,monospace;
-    font-style:normal;font-weight:400;letter-spacing:0;
-  }
-  .logo{font-size:14px}
-  h2.sec-title{font-size:clamp(16px,2.7vw,26px);line-height:1.4;letter-spacing:0}
-  .p-nick{font-size:16px;line-height:1.4}
-  .ev-name{font-size:12px;line-height:1.4}
-  .ev-date{font-size:11px;line-height:1.4}
-  .ev-date span{font-family:"Golos Text",system-ui,sans-serif;letter-spacing:.14em}
-  .p-elo b{font-size:18px}
-  .p-stat b{font-size:14px}
-  .stat b{font-size:22px}
-  .top-row .elo{font-size:13px}
-  .top-row .elo small{font-family:"Golos Text",system-ui,sans-serif}
-  .place{font-size:11px}
-  .ev-go{font-size:8.5px;letter-spacing:.05em}
-  .game-body h3{font-size:16px;line-height:1.4}
-  .box h4{font-size:12px;line-height:1.4}
-  .event-title{font-size:12px}
-  .fact b{font-size:12px}
-  .p-av{font-size:16px}
-  .box .num{font-size:22px}
-  .media .ghost{font-size:clamp(26px,5.2vw,64px);line-height:1.2}
-  .cta h2{font-size:clamp(18px,3.6vw,34px);line-height:1.35}
-  .mult-bar{font-size:11px}
-
-  /* ===== СТАРАНИЦЫ, РАЗБИВКА ПО ИГРАМ, УРОВЕНЬ ===== */
+  /* ===== СТРАНИЦЫ, РАЗБИВКА ПО ИГРАМ, УРОВЕНЬ ===== */
   .pager{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
   .pager .pill{padding:8px 14px;font-size:10px}
   .pager .pill:disabled{opacity:.35;cursor:default;pointer-events:none}
@@ -493,7 +463,7 @@
     cursor:pointer;border-radius:3px;
   }
   .ev-toggle:hover{border-color:var(--gold)}
-  .lvl{font-family:"Press Start 2P",ui-monospace,monospace;font-size:10px;color:var(--gold-1);white-space:nowrap}
+  .lvl{font-family:inherit;font-weight:800;font-size:12px;color:var(--gold-1);white-space:nowrap}
   .lvl-A{color:#f6d365}.lvl-B{color:#a8e06a}.lvl-C{color:#b9b9c2}
   .lvl-D{color:#9a9aa3}.lvl-F{color:#ff6b6b}
   .ev-detail .ev-sub{margin:10px 0 0;width:100%}
