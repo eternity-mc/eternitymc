@@ -67,7 +67,7 @@
       </div>
       <div class="p-stats" id="pStats"></div>
       <div class="p-events">
-        <div class="label">Сыгранные чемпионаты</div>
+        <div class="event-section-heading"><div><div class="label">Личный результат</div><h3>Чемпионаты</h3></div><span class="section-hint">выступления и изменение ELO</span></div>
         <div id="pEvents"></div>
         <div class="pager" id="pPager"></div>
       </div>
@@ -150,6 +150,7 @@
   };
 
   function signed(n) {
+    if (n == null || Number.isNaN(Number(n))) return "—";
     return (n > 0 ? "+" : "") + n;
   }
 
@@ -198,16 +199,12 @@
     const pages = Math.max(1, Math.ceil(all.length / EVENTS_PER_PAGE));
     eventPage = Math.max(0, Math.min(eventPage, pages - 1));
     if (!all.length) {
-      $("pEvents").innerHTML = '<p class="p-empty">Пока нет сыгранных чемпионатов — первый ивент ещё впереди.</p>';
+      $("pEvents").innerHTML = '<p class="p-empty">Сыгранных чемпионатов пока нет.</p>';
       renderPager($("pPager"), 0, 1, "events");
       return;
     }
     const slice = all.slice(eventPage * EVENTS_PER_PAGE, (eventPage + 1) * EVENTS_PER_PAGE);
-    $("pEvents").innerHTML =
-      '<table><thead><tr><th>Чемпионат</th><th>Дата</th><th>Место</th><th>Уровень</th>' +
-      '<th style="text-align:right">K/D</th><th style="text-align:right">Очки</th>' +
-      '<th style="text-align:right">ELO</th><th></th></tr></thead><tbody>' +
-      slice.map(({ e, num }) => {
+    $("pEvents").innerHTML = '<div class="profile-event-list">' + slice.map(({ e, num }) => {
         // ссылка — на страницу ивента: точная по id (новые записи), по «название|дата» — старые
         const h = e.id
           ? "events.html#event/" + encodeURIComponent(e.id)
@@ -216,31 +213,25 @@
         const stats = eventStatsFor(p, e);
         const lvl = e.p > 0 ? levelFromPlace(e.p) : "—";
         const games = gamesFor(p, e);
-        const row = '<tr' + (h ? ' data-href="' + h + '"' : "") + '>' +
-          '<td>' + (h ? '<a href="' + h + '"><b>Ивент #' + num + '</b></a>'
-                      : '<b>Ивент #' + num + '</b>') + '</td>' +
-          '<td>' + fmtDate(e.date) + '</td><td>' + e.p + '</td>' +
-          '<td><span class="lvl lvl-' + lvl + '">' + lvl + '</span></td>' +
-          '<td class="num">' + (stats ? kdStr(stats.kills, stats.deaths) : "—") + '</td>' +
-          '<td class="num">' + e.s + '</td><td class="num">' + signed(e.d) + '</td>' +
-          '<td style="text-align:right">' + (games.length
-            ? '<button class="ev-toggle" data-games="' + num + '">Игры</button>' : "") + '</td></tr>';
+        const row = '<article class="profile-event-card">' +
+          '<div class="profile-event-place"><strong>' + (e.p > 0 ? '#' + e.p : '—') + '</strong><span>МЕСТО</span></div>' +
+          '<div class="profile-event-info">' +
+            (h ? '<a class="profile-event-name" href="' + h + '">Чемпионат #' + num + ' <span aria-hidden="true">↗</span></a>'
+                : '<strong class="profile-event-name">Чемпионат #' + num + '</strong>') +
+            '<span class="profile-event-date">' + fmtDate(e.date) + '</span>' +
+            '<span class="lvl lvl-' + lvl + '">Уровень ' + lvl + '</span></div>' +
+          '<div class="profile-event-metric"><strong>' + e.s + '</strong><span>ОЧКОВ</span></div>' +
+          '<div class="profile-event-metric"><strong class="' + (e.d > 0 ? 'is-positive' : e.d < 0 ? 'is-negative' : '') + '">' + signed(e.d) + '</strong><span>ELO</span></div>' +
+          '<div class="profile-event-metric profile-event-kd"><strong>' + (stats ? kdStr(stats.kills, stats.deaths) : '—') + '</strong><span>K/D</span></div>' +
+          (games.length ? '<button class="ev-toggle" data-games="' + num + '">Игры <span aria-hidden="true">＋</span></button>' : '') + '</article>';
         const sub = games.length
-          ? '<tr class="ev-games-row" data-games-row="' + num + '" hidden><td colspan="8">' +
-            '<div class="table-scroll"><table class="ev-sub"><thead><tr>' +
-            '<th>Игра</th><th>Место</th><th style="text-align:right">Очки</th>' +
-            '<th style="text-align:right">Убийства</th><th style="text-align:right">Смерти</th>' +
-            '<th style="text-align:right">K/D</th></tr></thead><tbody>' +
-            games.map(g => '<tr><td>' + esc(gameName(g.id)) + '</td>' +
-              '<td class="place">' + g.place + '</td>' +
-              '<td class="num">' + g.score + '</td>' +
-              '<td class="num">' + g.kills + '</td>' +
-              '<td class="num">' + g.deaths + '</td>' +
-              '<td class="num">' + kdStr(g.kills, g.deaths) + '</td></tr>').join("") +
-            '</tbody></table></div></td></tr>'
+          ? '<div class="profile-event-games" data-games-row="' + num + '" hidden>' +
+            games.map(g => '<div class="profile-game-line"><strong>' + esc(gameName(g.id)) + '</strong>' +
+              '<span>Место <b>' + g.place + '</b></span><span>Очки <b>' + g.score + '</b></span>' +
+              '<span>K/D <b>' + kdStr(g.kills, g.deaths) + '</b></span></div>').join("") + '</div>'
           : "";
         return row + sub;
-      }).join("") + '</tbody></table>';
+      }).join("") + '</div>';
     renderPager($("pPager"), eventPage, pages, "events");
   }
 
@@ -279,10 +270,10 @@
     $("pTeam").style.color = p.color || "#8b8b93";
     $("pElo").textContent = Math.round(p.elo);
     $("pStats").innerHTML = [
-      ["Место", "#" + rankOf(p.nick)], ["Матчи", p.games], ["Ивенты", (p.events || []).length], ["Победы", p.wins], ["Винрейт", rate + "%"],
-      ["Очки всего", p.score], ["Убийства", p.kills], ["Смерти", p.deaths],
-      ["K/D", kdOf(p)], ["Лучший ELO", p.best]
-    ].map(s => '<div class="p-stat"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>').join("");
+      ["#", "Место", "#" + rankOf(p.nick)], ["◷", "Матчи", p.games], ["◇", "Ивенты", (p.events || []).length],
+      ["♛", "Победы", p.wins], ["%", "Винрейт", rate + "%"], ["✦", "Очки всего", p.score],
+      ["⚔", "Убийства", p.kills], ["×", "Смерти", p.deaths], ["↗", "K/D", kdOf(p)], ["★", "Лучший ELO", p.best]
+    ].map(s => '<div class="p-stat"><span class="stat-icon" aria-hidden="true">' + s[0] + '</span><div><b>' + s[2] + '</b><span>' + s[1] + '</span></div></div>').join("");
     renderProfileEvents(p);
     $("topWrap").hidden = true;
     $("profile").hidden = false;
@@ -307,10 +298,10 @@
     if (toggle) {
       e.preventDefault();
       e.stopPropagation();
-      const row = $("pEvents").querySelector('tr[data-games-row="' + toggle.dataset.games + '"]');
+      const row = $("pEvents").querySelector('[data-games-row="' + toggle.dataset.games + '"]');
       if (row) {
         row.hidden = !row.hidden;
-        toggle.textContent = row.hidden ? "Игры" : "Скрыть";
+        toggle.innerHTML = row.hidden ? 'Игры <span aria-hidden="true">＋</span>' : 'Скрыть <span aria-hidden="true">−</span>';
       }
       return;
     }
