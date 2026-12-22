@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eternity — Minecraft Championship</title>
-<meta name="description" content="Eternity — чемпионат по Minecraft: 7 режимов, 8 игр в ивенте, ELO-рейтинг. IP сервера, Discord и статистика игроков онлайн.">
+<meta name="description" content="Eternity — Minecraft-чемпионат с пятью игровыми режимами, командным зачётом, ELO-рейтингом и архивом ивентов.">
 <link rel="icon" type="image/png" sizes="256x256" href="favicon.png">
 <link rel="alternate icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -33,15 +33,15 @@
 <header class="hero-full">
   <div class="hero-bg"></div>
   <div class="hero-full-in">
-    <div class="hero-eyebrow">Добро пожаловать на</div>
-    <h1 class="outline-title">ETERNITY</h1>
-    <p class="hero-lead">Майнкрафт-чемпионат: командные игры, очки и ELO-рейтинг. Много игроков — и только один заслуживающий звания чемпион.</p>
+    <div class="hero-eyebrow"><span></span> Minecraft Championship · Java Edition 1.21.11</div>
+    <h1 class="outline-title">ИГРАЙ<br><em>ЗА ИМЯ.</em></h1>
+    <p class="hero-lead">Пять игровых режимов. Очки команды. ELO, которое отражает результат каждого ивента.</p>
     <div class="hero-btns">
-      <button class="btn copy" data-copy="eternity.joinmc.cloud"><b>SERVER IP</b></button>
-      <a class="btn btn-ghost" id="discordBtn" href="#">Discord</a>
+      <button class="btn copy" data-copy="eternity.joinmc.cloud"><b>Копировать IP</b><span>eternity.joinmc.cloud</span></button>
+      <a class="btn btn-ghost" id="discordBtn" href="#">Открыть Discord ↗</a>
     </div>
     <div class="hero-btns hero-btns-sub">
-      <a class="btn btn-gold" href="players.html">Статистика</a>
+      <a class="btn btn-gold" href="players.html">Рейтинг игроков <span aria-hidden="true">↗</span></a>
     </div>
     <div class="hero-hint">Java Edition 1.21.11</div>
   </div>
@@ -53,8 +53,8 @@
     <div class="two" style="margin-top:0;align-items:center">
       <div>
         <div class="label">О сервере</div>
-        <h2 class="sec-title">Чемпионат, а не просто сервер</h2>
-        <p class="sec-sub" style="max-width:none">Добро пожаловать на Eternity — ивент, где ваша команда пройдёт путь от простых испытаний до эпических сражений. Вас ждёт серия динамичных раундов, каждый из которых требует слаженной работы и знания механик. С каждым новым этапом множитель очков растёт, заставляя нервничать даже опытных ветеранов. В финале останутся только самые стойкие, и именно там решится, кто заберёт победу. Итоги ивента отразятся на вашем ELO, так что каждый заработанный балл имеет значение.</p>
+        <h2 class="sec-title">Один чемпионат.<br><span class="grad-text">Пять дисциплин.</span></h2>
+        <p class="sec-sub" style="max-width:none">Eternity собирает игровые режимы в общий турнир. Проходи паркур, борись за выживание и сражайся в PvP. Результаты игр формируют итоговые места, а завершённый чемпионат влияет на ELO игроков.</p>
         <p class="sec-sub" style="max-width:none;margin-top:14px">Статистика каждого игрока сохраняется на сервере и опубликована во вкладке <a href="players.html" style="color:var(--gold-1)">«Игроки»</a> — смотрите её, даже будучи не в игре.</p>
         <div class="hero-btns" style="justify-content:flex-start;margin-top:26px">
           <a class="btn btn-gold" href="#join">Подключиться</a>
@@ -72,7 +72,7 @@
 <section id="games">
   <div class="wrap">
     <div class="label">Игровая программа</div>
-    <h2 class="sec-title">Пять режимов. Разные пути к победе.</h2>
+    <h2 class="sec-title">Каждая игра меняет таблицу.</h2>
     <p class="sec-sub">Игры чемпионата проверяют движение, выживание и PvP. Результаты складываются в общий зачёт.</p>
     <div class="games-grid">
       <article class="game-card game-card-featured">
@@ -112,8 +112,8 @@
 <section id="gallery">
   <div class="wrap">
     <div class="label">Галерея</div>
-    <h2 class="sec-title">Скриншоты</h2>
-    <p class="sec-sub">Лобби, арены и финальные испытания чемпионата. Нажмите на фото, чтобы открыть.</p>
+    <h2 class="sec-title">Место, где всё решается.</h2>
+    <p class="sec-sub">Лобби и арены Eternity. Открой изображение, чтобы рассмотреть детали.</p>
 
     <div class="gal" id="gal">
       <figure tabindex="0">
@@ -145,8 +145,8 @@
 <section id="top">
   <div class="wrap">
     <div class="label">Рейтинг</div>
-    <h2 class="sec-title">Лучшие игроки</h2>
-    <p class="sec-sub">Топ по ELO. Полная таблица с поиском, очками и победами — во вкладке «Игроки».</p>
+    <h2 class="sec-title">Рейтинг чемпионов.</h2>
+    <p class="sec-sub">Текущий топ по ELO. Открой профили, результаты и историю выступлений.</p>
     <div class="top-list" id="topList"></div>
     <p class="top-note" id="topNote">Загрузка данных…</p>
     <div class="top-more">
