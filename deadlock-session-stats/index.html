@@ -43,15 +43,16 @@
         request = JSON.parse(decodeURIComponent(location.hash.slice(1)));
         const settings = readSettings();
         if (request.op === "load") {
-          reply({ op: "load", request: request.request, account_id: settings.account_id || "", period: settings.period || "today", count: settings.count || 20 });
+          reply({ op: "load", request: request.request, account_id: settings.account_id || "", account_input: settings.account_input || settings.account_id || "", period: settings.period || "today", count: settings.count || 20 });
           return;
         }
         if (request.op === "save") {
+          const account_input = String(request.account_id || "").trim();
           const account_id = parseAccount(request.account_id);
           const period = request.period === "last" ? "last" : "today";
           const count = Math.max(1, Math.min(500, Number(request.count) || 20));
-          saveSettings({ account_id, period, count });
-          reply({ op: "save", request: request.request, account_id, period, count, saved: true });
+          saveSettings({ account_id, account_input, period, count });
+          reply({ op: "save", request: request.request, account_id, account_input, period, count, saved: true });
           return;
         }
         if (request.op !== "stats") throw new Error("Неизвестная команда");
@@ -84,3 +85,4 @@
   </script>
 </body>
 </html>
+
