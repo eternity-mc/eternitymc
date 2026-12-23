@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deadlock Session Stats Bridge</title>
+</head>
+<body>
+  <script>
+    "use strict";
+    const API = "https://api.deadlock-api.com/v1/players/";
+
+    function reply(value) {
+      document.title = "DLSS1:" + JSON.stringify(value);
+    }
+
+    function parseAccount(value) {
+      let id = String(value || "").trim();
+      if (!/^\d+$/.test(id)) throw new Error("Проверьте Steam ID");
+      let number = Number(id);
+      if (number >= 76561197960265728) number -= 76561197960265728;
+      if (!Number.isSafeInteger(number) || number < 1 || number > 4294967295) {
+        throw new Error("Некорректный Steam ID");
+      }
+      return String(number);
+    }
+
+    function readSettings() {
+      try {
+        return JSON.parse(localStorage.getItem("deadlock-session-stats-v1") || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSettings(value) {
+      localStorage.setItem("deadlock-session-stats-v1", JSON.stringify(value));
+    }
+
+    async function handleRequest() {
+      let request;
+      try {
+        request = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+        const settings = readSettings();
+        if (request.op === "load") {
+          reply({ op: "load", request: request.request, account_id: settings.account_id || "", period: settings.period || "today", count: settings.count || 20 });
+          return;
+        }
+        if (request.op === "save") {
+          const account_id = parseAccount(request.account_id);
+          const period = request.period === "last" ? "last" : "today";
+          const count = Math.max(1, Math.min(500, Number(request.count) || 20));
+          saveSettings({ account_id, period, count });
+          reply({ op: "save", request: request.request, account_id, period, count, saved: true });
+          return;
+        }
+        if (request.op !== "stats") throw new Error("Неизвестная команда");
+
+        const account_id = parseAccount(request.account_id);
+        const response = await fetch(API + account_id + "/match-history", { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error(response.status === 429 ? "API просит подождать перед следующим запросом" : "Ошибка API: HTTP " + response.status);
+        const history = await response.json();
+        if (!Array.isArray(history)) throw new Error("API вернул неверный формат истории");
+        let matches = history.filter(m => m.player_match_outcome === 1 || m.player_match_outcome === 2);
+        matches.sort((a, b) => b.start_time - a.start_time);
+        if (request.period === "today") {
+          const today = new Date().toLocaleDateString();
+          matches = matches.filter(m => new Date(m.start_time * 1000).toLocaleDateString() === today);
+        } else {
+          matches = matches.slice(0, Math.max(1, Math.min(500, Number(request.count) || 20)));
+        }
+        const wins = matches.filter(m => m.player_match_outcome === 1).length;
+        const losses = matches.filter(m => m.player_match_outcome === 2).length;
+        const kills = matches.reduce((sum, m) => sum + (Number(m.player_kills) || 0), 0);
+        const deaths = matches.reduce((sum, m) => sum + (Number(m.player_deaths) || 0), 0);
+        reply({ op: "stats", request: request.request, wins, losses, matches: matches.length, kills, deaths, kd: deaths ? kills / deaths : kills, available: history.length, updated: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+      } catch (error) {
+        reply({ op: request && request.op, request: request && request.request, error: String(error.message || error).slice(0, 100) });
+      }
+    }
+
+    window.addEventListener("hashchange", handleRequest);
+    handleRequest();
+  </script>
+</body>
+</html>
